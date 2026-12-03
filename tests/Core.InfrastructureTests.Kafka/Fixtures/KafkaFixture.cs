@@ -1,6 +1,6 @@
-using Core.Json;
 using Core.IntegrationTests.Shared.Infrastructure;
 using Core.IntegrationTests.Shared.Settings;
+using Core.Json;
 using Core.KafkaConsumer;
 using Core.KafkaProducer;
 using Core.Logger;

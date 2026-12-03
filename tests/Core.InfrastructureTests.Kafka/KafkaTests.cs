@@ -1,5 +1,5 @@
-using Core.Json;
 using Core.InfrastructureTests.Kafka.Fixtures;
+using Core.Json;
 using Core.KafkaProducer;
 using FluentAssertions;
 using Xunit;

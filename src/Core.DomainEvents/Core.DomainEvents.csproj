@@ -10,7 +10,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <InternalsVisibleTo Include="Core.DataAccessTypes" />
         <InternalsVisibleTo Include="Core.UnitTests.DomainEvents" />
     </ItemGroup>
 

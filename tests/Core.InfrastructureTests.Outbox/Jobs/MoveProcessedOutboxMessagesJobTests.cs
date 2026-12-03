@@ -5,9 +5,9 @@ using Core.Logger;
 using Core.Outbox;
 using Core.Outbox.Entities;
 using Core.Outbox.Jobs;
+using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using FluentAssertions;
 using NSubstitute;
 using Xunit;
 

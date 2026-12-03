@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
-using Core.DomainTypes;
 using Core.DataAccessTypes.Configuration;
+using Core.DomainTypes;
 using Core.ResultPattern;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;

@@ -4,12 +4,12 @@ using Core.IntegrationTests.Shared.Infrastructure;
 using Core.KafkaProducer;
 using Core.Logger;
 using Core.Outbox;
+using Core.Outbox.Commands;
 using Core.Outbox.Entities;
 using Core.Outbox.Jobs;
-using Core.Outbox.Commands;
+using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using FluentAssertions;
 using NSubstitute;
 using Xunit;
 

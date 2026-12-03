@@ -1,7 +1,7 @@
 using System.Net;
 using Core.IntegrationTests.Shared.Fixtures;
-using Core.Keycloak;
 using Core.IntegrationTests.Shared.Infrastructure;
+using Core.Keycloak;
 using FluentAssertions;
 using Xunit;
 

@@ -58,7 +58,7 @@ public class KafkaConsumer : IConsumer, IDisposable
         _logger.LogInformation("Kafka consumer stopping");
     }
 
-        public void Dispose()
+    public void Dispose()
     {
         try
         {
