@@ -49,7 +49,7 @@ public static class StorageDependencyInstaller
                     o.AllowedContentTypes = DefaultAllowedContentTypes;
             })
             .Validate(o => CronValidator.IsValid(o.MarkUploadedCron), "StoredFiles:MarkUploadedCron must be a valid cron expression")
-            .Validate(o => CronValidator.IsValid(o.CleanupCron),"StoredFiles:CleanupCron must be a valid cron expression")
+            .Validate(o => CronValidator.IsValid(o.CleanupCron), "StoredFiles:CleanupCron must be a valid cron expression")
             // 1000 is the S3 DeleteObjects limit
             .Validate(o => o.BatchSize is > 0 and <= 1000, "StoredFiles:BatchSize must be between 1 and 1000")
             .Validate(o => o.MaxFileSizeInMb > 0, "StoredFiles:MaxFileSizeInMb must be greater than 0")
