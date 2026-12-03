@@ -32,6 +32,7 @@ Older code predates some rules (explicit constructors, public implementations, t
 - Folders per kind, namespace follows folder: `Commands/`, `Queries/`, `Models/`, `Controllers/`, `Entities/`, `Configurations/`, `Jobs/`, `Errors/`
 - Services don't call `SaveChanges`; the command's unit of work / transaction decorator commits. Jobs have no unit of work and save per chunk
 - Libs with commands/queries register their handlers via `AddCqrs(ownAssembly)` inside `AddXxx`; consumers call `AddXxx` before `AddCqrsDecorators` (TryDecorate only wraps handlers already registered)
+- Libs with domain event handlers register them via `AddDomainEvents(ownAssembly)` inside `AddXxx`
 - Errors: `Result` / `Result<T>` with `ResultCode`; messages as constants in `Errors/ErrorMessages.cs`
 
 ## Options

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+        <PackageReference Include="Scrutor" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Core.DomainTypes\Core.DomainTypes.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Core.DataAccessTypes" />
+        <InternalsVisibleTo Include="Core.UnitTests.DomainEvents" />
+    </ItemGroup>
+
+</Project>
