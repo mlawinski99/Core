@@ -11,6 +11,7 @@
     <Project Path="src/Core.CQRS/Core.CQRS.csproj" />
     <Project Path="src/Core.DataAccessTypes/Core.DataAccessTypes.csproj" />
     <Project Path="src/Core.DateTimeProvider/Core.DateTimeProvider.csproj" />
+    <Project Path="src/Core.DomainEvents/Core.DomainEvents.csproj" />
     <Project Path="src/Core.DomainTypes/Core.DomainTypes.csproj" />
     <Project Path="src/Core.Encryption/Core.Encryption.csproj" />
     <Project Path="src/Core.Extensions/Core.Extensions.csproj" />
@@ -46,6 +47,7 @@
     <Project Path="tests/Core.UnitTests.BackgroundJobs/Core.UnitTests.BackgroundJobs.csproj" />
     <Project Path="tests/Core.UnitTests.CQRS.Decorators/Core.UnitTests.CQRS.Decorators.csproj" />
     <Project Path="tests/Core.UnitTests.CQRS/Core.UnitTests.CQRS.csproj" />
+    <Project Path="tests/Core.UnitTests.DomainEvents/Core.UnitTests.DomainEvents.csproj" />
     <Project Path="tests/Core.UnitTests.DomainTypes/Core.UnitTests.DomainTypes.csproj" />
     <Project Path="tests/Core.UnitTests.StartupValidation/Core.UnitTests.StartupValidation.csproj" />
     <Project Path="tests/Core.IntegrationTests.Identity/Core.IntegrationTests.Identity.csproj" />
