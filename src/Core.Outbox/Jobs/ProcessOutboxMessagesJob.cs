@@ -119,7 +119,7 @@ public class ProcessOutboxMessagesJob<TContext>(
 
         foreach (var message in messages)
         {
-            var result = await producer.ProduceAsync(message.Type, message, message.AggregateId.ToString(), cancellationToken);
+            var result = await producer.ProduceAsync(message.Topic, message, message.AggregateId.ToString(), cancellationToken);
             outcomes.Add(new PublishOutcome(message, result));
 
             if (StopsAggregate(message, result))

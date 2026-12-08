@@ -26,7 +26,7 @@ internal sealed class GetDeadLetters(IOutbox outbox)
             .OrderByDescending(d => d.DeadLetteredOnUtc)
             .ThenBy(d => d.Id)
             .Paginate(query.Page, query.PageSize)
-            .Select(d => new DeadLetterListItem(d.Id, d.Type, d.AggregateId, d.IsBlocking, d.RetryCount, d.LastError, d.DeadLetteredOnUtc))
+            .Select(d => new DeadLetterListItem(d.Id, d.Type, d.Topic, d.AggregateId, d.IsBlocking, d.RetryCount, d.LastError, d.DeadLetteredOnUtc))
             .ToListAsync(cancellationToken);
 
         var page = PagedResult<DeadLetterListItem>.Create(items, query.Page, PagerSettings.Normalize(query.PageSize), totalCount);
