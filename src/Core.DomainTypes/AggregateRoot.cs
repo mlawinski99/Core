@@ -2,14 +2,19 @@ namespace Core.DomainTypes;
 
 public abstract class AggregateRoot : Entity
 {
-    private readonly List<IDomainEvent> _domainEvents = new();
+    private readonly List<IEvent> _events = [];
 
-    public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
+    public IReadOnlyCollection<IEvent> Events => _events.AsReadOnly();
 
-    protected void AddDomainEvent(IDomainEvent domainEvent)
+    protected void AddEvent(IEvent @event)
     {
-        _domainEvents.Add(domainEvent);
+        // each event has exactly one destination
+        if (@event is IDomainEvent and IIntegrationEvent)
+            throw new InvalidOperationException(
+                $"{@event.GetType().FullName} implements both {nameof(IDomainEvent)} and {nameof(IIntegrationEvent)}");
+
+        _events.Add(@event);
     }
 
-    public void ClearDomainEvents() => _domainEvents.Clear();
+    public void ClearEvents<TEvent>() where TEvent : IEvent => _events.RemoveAll(e => e is TEvent);
 }

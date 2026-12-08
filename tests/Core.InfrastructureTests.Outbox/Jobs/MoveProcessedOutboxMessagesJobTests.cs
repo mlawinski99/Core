@@ -69,6 +69,7 @@ public class MoveProcessedOutboxMessagesJobTests(PostgresFixture postgresFixture
             .FirstAsync(m => m.Id == message.Id);
         moved.AggregateId.Should().Be(message.AggregateId);
         moved.Type.Should().Be(message.Type);
+        moved.Topic.Should().Be(message.Topic);
         moved.Content.Should().Be(message.Content);
         moved.CorrelationId.Should().Be("trace-id");
         moved.ProcessedOn.Should().Be(message.ProcessedOn);
@@ -163,7 +164,8 @@ public class MoveProcessedOutboxMessagesJobTests(PostgresFixture postgresFixture
         Id = Guid.NewGuid(),
         AggregateId = Guid.NewGuid(),
         OccurredOnUtc = DateTimeProvider.UtcNow.AddDays(-10),
-        Type = $"test-topic-{_testId}",
+        Type = $"test-type-{_testId}",
+        Topic = $"test-topic-{_testId}",
         Content = "{\"key\":\"value\"}",
         ProcessedOn = null
     };

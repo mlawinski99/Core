@@ -38,7 +38,72 @@ public class OutboxInterceptorTests(PostgresFixture postgresFixture)
         message.Should().NotBeNull();
         message.Type.Should().Be(typeof(TestEntityCreatedEvent).FullName);
         message.Outcome.Should().BeNull();
-        entity.DomainEvents.Should().BeEmpty();
+        entity.Events.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task SavingChanges_WithDomainEvent_ShouldNotWriteOutboxMessageAndKeepEventOnAggregate()
+    {
+        // Arrange
+        var entity = new TestEntity { Name = "Test" };
+        entity.RaiseRenamedEvent(DateTimeProvider.UtcNow);
+        Db.TestEntities.Add(entity);
+
+        // Act
+        await Db.SaveChangesAsync();
+
+        // Assert
+        var written = await Db.OutboxMessages
+            .AsNoTracking()
+            .AnyAsync(x => x.AggregateId == entity.Id);
+        written.Should().BeFalse();
+        entity.Events.Should().ContainSingle().Which.Should().BeOfType<TestEntityRenamedEvent>();
+    }
+
+    [Fact]
+    public async Task SavingChanges_WithDomainAndIntegrationEvents_ShouldStageOnlyIntegrationEventWithTopic()
+    {
+        // Arrange
+        var entity = new TestEntity { Name = "Test" };
+        entity.RaiseRenamedEvent(DateTimeProvider.UtcNow);
+        entity.RaiseCreatedEvent(DateTimeProvider.UtcNow);
+        Db.TestEntities.Add(entity);
+
+        // Act
+        await Db.SaveChangesAsync();
+
+        // Assert
+        var messages = await Db.OutboxMessages
+            .AsNoTracking()
+            .Where(x => x.AggregateId == entity.Id)
+            .ToListAsync();
+        messages.Should().ContainSingle();
+        messages[0].Topic.Should().Be(TestEntityCreatedEvent.TopicName);
+        messages[0].Type.Should().Be(typeof(TestEntityCreatedEvent).FullName);
+        messages[0].IsBlocking.Should().BeFalse();
+        entity.Events.Should().ContainSingle().Which.Should().BeOfType<TestEntityRenamedEvent>();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task SavingChanges_WithBlankTopic_ShouldFailSave(string topic)
+    {
+        // Arrange
+        var entity = new TestEntity { Name = "Test" };
+        entity.RaiseEventWithTopic(DateTimeProvider.UtcNow, topic);
+        Db.TestEntities.Add(entity);
+
+        // Act
+        var save = () => Db.SaveChangesAsync();
+
+        // Assert
+        await save.Should().ThrowAsync<InvalidOperationException>();
+
+        var saved = await Db.TestEntities
+            .AsNoTracking()
+            .AnyAsync(x => x.Id == entity.Id);
+        saved.Should().BeFalse();
     }
 
     [Fact]
@@ -97,7 +162,7 @@ public class OutboxInterceptorTests(PostgresFixture postgresFixture)
         var failedSave = () => Db.SaveChangesAsync();
         await failedSave.Should().ThrowAsync<DbUpdateException>();
 
-        entity.DomainEvents.Should().BeEmpty();
+        entity.Events.Should().BeEmpty();
 
         entity.Id = Guid.NewGuid();
         await Db.SaveChangesAsync();

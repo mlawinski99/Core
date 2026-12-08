@@ -26,7 +26,7 @@ public class OutboxInterceptor(IJsonSerializer jsonSerializer) : SaveChangesInte
         return base.SavingChangesAsync(eventData, result, cancellationToken);
     }
 
-    // events are cleared as they are staged, so a retried or second save writes the rows already staged
+    // only integration events are staged, and cleared as staged so a retried or second save writes the rows already staged
     private void StageOutboxMessages(DbContext? context)
     {
         if (context is not IOutbox outboxContext)
@@ -42,20 +42,27 @@ public class OutboxInterceptor(IJsonSerializer jsonSerializer) : SaveChangesInte
         foreach (var aggregate in aggregates)
         {
             // serialize every event before tracking any, so a failure part-way stages nothing for this aggregate
-            var messages = aggregate.DomainEvents
-                .Select(domainEvent => new OutboxMessage
+            var messages = aggregate.Events
+                .OfType<IIntegrationEvent>()
+                .Select(integrationEvent => new OutboxMessage
                 {
                     AggregateId = aggregate.Id,
-                    OccurredOnUtc = domainEvent.OccurredOnUtc,
-                    Type = domainEvent.GetType().FullName!,
-                    Content = jsonSerializer.Serialize(domainEvent),
+                    OccurredOnUtc = integrationEvent.OccurredOnUtc,
+                    Type = integrationEvent.GetType().FullName!,
+                    Topic = RequireTopic(integrationEvent),
+                    Content = jsonSerializer.Serialize(integrationEvent),
                     CorrelationId = correlationId,
-                    IsBlocking = domainEvent.IsBlocking
+                    IsBlocking = integrationEvent.IsBlocking
                 })
                 .ToList();
 
             outboxContext.OutboxMessages.AddRange(messages);
-            aggregate.ClearDomainEvents();
+            aggregate.ClearEvents<IIntegrationEvent>();
         }
     }
+
+    private static string RequireTopic(IIntegrationEvent integrationEvent) =>
+        string.IsNullOrWhiteSpace(integrationEvent.Topic)
+            ? throw new InvalidOperationException($"{integrationEvent.GetType().FullName} has no {nameof(IIntegrationEvent.Topic)}")
+            : integrationEvent.Topic;
 }
