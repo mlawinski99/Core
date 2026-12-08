@@ -91,6 +91,7 @@ public class ProcessOutboxMessagesJob<TContext>(
                 && (db.OutboxMessages.Any(newer =>
                         newer.AggregateId == m.AggregateId
                         && newer.Type == m.Type
+                        && newer.Topic == m.Topic
                         && newer.OccurredOnUtc > m.OccurredOnUtc
                         && newer.Outcome == OutboxMessageOutcome.Published)
 
@@ -98,6 +99,7 @@ public class ProcessOutboxMessagesJob<TContext>(
                     || db.ProcessedOutboxMessages.Any(newer =>
                         newer.AggregateId == m.AggregateId
                         && newer.Type == m.Type
+                        && newer.Topic == m.Topic
                         && newer.OccurredOnUtc > m.OccurredOnUtc
                         && newer.Outcome == OutboxMessageOutcome.Published)))
             .Select(m => m.Id)
