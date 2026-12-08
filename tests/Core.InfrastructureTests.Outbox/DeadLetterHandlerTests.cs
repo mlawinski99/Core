@@ -47,7 +47,8 @@ public class DeadLetterHandlerTests(OutboxApiFixture fixture) : IAsyncLifetime
             Id = Guid.NewGuid(),
             AggregateId = Guid.NewGuid(),
             OccurredOnUtc = fixture.DateTimeProvider.UtcNow.AddMinutes(-10),
-            Type = "dead-letter-topic",
+            Type = "dead-letter-type",
+            Topic = "dead-letter-topic",
             Content = "{\"key\":\"value\"}",
             IsBlocking = true,
             RetryCount = 5,
@@ -65,6 +66,7 @@ public class DeadLetterHandlerTests(OutboxApiFixture fixture) : IAsyncLifetime
 
         var replayed = await Db.OutboxMessages.AsNoTracking().FirstAsync(m => m.Id == deadLetter.Id);
         replayed.OccurredOnUtc.Should().Be(deadLetter.OccurredOnUtc);
+        replayed.Topic.Should().Be("dead-letter-topic");
         replayed.IsBlocking.Should().BeTrue();
         replayed.RetryCount.Should().Be(0);
         replayed.NextRetryUtc.Should().BeNull();
@@ -94,7 +96,8 @@ public class DeadLetterHandlerTests(OutboxApiFixture fixture) : IAsyncLifetime
             Id = Guid.NewGuid(),
             AggregateId = Guid.NewGuid(),
             OccurredOnUtc = fixture.DateTimeProvider.UtcNow.AddMinutes(-10),
-            Type = "dead-letter-topic",
+            Type = "dead-letter-type",
+            Topic = "dead-letter-topic",
             Content = "{\"key\":\"value\"}",
             RetryCount = 5,
             LastError = "rejected",
@@ -111,6 +114,7 @@ public class DeadLetterHandlerTests(OutboxApiFixture fixture) : IAsyncLifetime
 
         var discarded = await Db.ProcessedOutboxMessages.AsNoTracking().FirstAsync(m => m.Id == deadLetter.Id);
         discarded.Outcome.Should().Be(OutboxMessageOutcome.Discarded);
+        discarded.Topic.Should().Be("dead-letter-topic");
         discarded.ProcessedOn.Should().Be(fixture.DateTimeProvider.UtcNow);
         discarded.LastError.Should().Be("rejected");
 
@@ -137,7 +141,8 @@ public class DeadLetterHandlerTests(OutboxApiFixture fixture) : IAsyncLifetime
             Id = Guid.NewGuid(),
             AggregateId = Guid.NewGuid(),
             OccurredOnUtc = fixture.DateTimeProvider.UtcNow.AddHours(-10),
-            Type = "dead-letter-topic",
+            Type = "dead-letter-type",
+            Topic = "dead-letter-topic",
             Content = "{\"key\":\"value\"}",
             RetryCount = 5,
             DeadLetteredOnUtc = fixture.DateTimeProvider.UtcNow.AddHours(-i)
@@ -152,5 +157,6 @@ public class DeadLetterHandlerTests(OutboxApiFixture fixture) : IAsyncLifetime
         result.IsSuccess.Should().BeTrue();
         result.Data!.TotalCount.Should().Be(3);
         result.Data.Items.Select(d => d.Id).Should().Equal(deadLetters[0].Id, deadLetters[1].Id);
+        result.Data.Items.Should().OnlyContain(d => d.Topic == "dead-letter-topic");
     }
 }

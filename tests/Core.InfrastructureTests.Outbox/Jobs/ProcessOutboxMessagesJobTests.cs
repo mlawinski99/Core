@@ -57,7 +57,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         Db.OutboxMessages.Add(message);
         await Db.SaveChangesAsync();
 
-        _producer.ProduceAsync(message.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+        _producer.ProduceAsync(message.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ProduceResult(ProduceStatus.Delivered));
 
         // Act
@@ -74,6 +74,29 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
     }
 
     [Fact]
+    public async Task Run_WithUnprocessedMessage_ShouldProduceToTopicNotType()
+    {
+        // Arrange
+        var message = CreateUnprocessedMessage();
+        message.Type = "Orders.OrderPlacedIntegrationEvent";
+        message.Topic = "orders.order-placed";
+        Db.OutboxMessages.Add(message);
+        await Db.SaveChangesAsync();
+
+        _producer.ProduceAsync(Arg.Any<string>(), Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+            .Returns(new ProduceResult(ProduceStatus.Delivered));
+
+        // Act
+        await _job.Run(CancellationToken.None);
+
+        // Assert
+        await _producer.Received(1)
+            .ProduceAsync("orders.order-placed", Arg.Any<OutboxMessage>(), message.AggregateId.ToString(), Arg.Any<CancellationToken>());
+        await _producer.DidNotReceive()
+            .ProduceAsync("Orders.OrderPlacedIntegrationEvent", Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task Run_WithProduceFailure_ShouldLogRetryWarningAndNotMarkAsProcessed()
     {
         // Arrange
@@ -81,7 +104,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         Db.OutboxMessages.Add(message);
         await Db.SaveChangesAsync();
 
-        _producer.ProduceAsync(message.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+        _producer.ProduceAsync(message.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ProduceResult(ProduceStatus.Rejected, "rejected"));
 
         // Act
@@ -113,7 +136,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
 
         // Assert
         await _producer.DidNotReceive()
-            .ProduceAsync(processed.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
+            .ProduceAsync(processed.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -122,12 +145,12 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         // Arrange
         var older = CreateUnprocessedMessage();
         older.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-10);
-        older.Type = "older-topic";
+        older.Topic = "older-topic";
 
         var newer = CreateUnprocessedMessage();
         newer.AggregateId = older.AggregateId;
         newer.OccurredOnUtc = DateTimeProvider.UtcNow;
-        newer.Type = "newer-topic";
+        newer.Topic = "newer-topic";
 
         Db.OutboxMessages.AddRange(newer, older);
         await Db.SaveChangesAsync();
@@ -154,7 +177,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         Db.OutboxMessages.Add(message);
         await Db.SaveChangesAsync();
 
-        _producer.ProduceAsync(message.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+        _producer.ProduceAsync(message.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ProduceResult(ProduceStatus.Delivered));
 
         // Act
@@ -162,7 +185,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
 
         // Assert
         await _producer.Received()
-            .ProduceAsync(message.Type, Arg.Any<OutboxMessage>(), message.AggregateId.ToString(), Arg.Any<CancellationToken>());
+            .ProduceAsync(message.Topic, Arg.Any<OutboxMessage>(), message.AggregateId.ToString(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -174,17 +197,17 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         var failing = CreateUnprocessedMessage();
         failing.AggregateId = aggregateId;
         failing.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-10);
-        failing.Type = "failing-topic";
+        failing.Topic = "failing-topic";
         failing.IsBlocking = true;
 
         var sameAggregate = CreateUnprocessedMessage();
         sameAggregate.AggregateId = aggregateId;
         sameAggregate.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        sameAggregate.Type = "same-aggregate-topic";
+        sameAggregate.Topic = "same-aggregate-topic";
 
         var otherAggregate = CreateUnprocessedMessage();
         otherAggregate.OccurredOnUtc = DateTimeProvider.UtcNow;
-        otherAggregate.Type = "other-aggregate-topic";
+        otherAggregate.Topic = "other-aggregate-topic";
 
         Db.OutboxMessages.AddRange(failing, sameAggregate, otherAggregate);
         await Db.SaveChangesAsync();
@@ -219,7 +242,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         Db.OutboxMessages.Add(message);
         await Db.SaveChangesAsync();
 
-        _producer.ProduceAsync(message.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+        _producer.ProduceAsync(message.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ProduceResult(ProduceStatus.Rejected, "rejected"));
 
         // Act
@@ -248,7 +271,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
 
         // Assert
         await _producer.DidNotReceive()
-            .ProduceAsync(message.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
+            .ProduceAsync(message.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -263,12 +286,12 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         var later = CreateUnprocessedMessage();
         later.AggregateId = message.AggregateId;
         later.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        later.Type = "later-topic";
+        later.Topic = "later-topic";
 
         Db.OutboxMessages.AddRange(message, later);
         await Db.SaveChangesAsync();
 
-        _producer.ProduceAsync(message.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+        _producer.ProduceAsync(message.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ProduceResult(ProduceStatus.Rejected, "rejected"));
         _producer.ProduceAsync("later-topic", Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ProduceResult(ProduceStatus.Delivered));
@@ -282,13 +305,14 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         remaining.Should().BeFalse();
 
         var deadLetter = await Db.DeadLetterOutboxMessages.AsNoTracking().FirstAsync(m => m.Id == message.Id);
+        deadLetter.Topic.Should().Be(message.Topic);
         deadLetter.RetryCount.Should().Be(5);
         deadLetter.LastError.Should().Be("rejected");
         deadLetter.OccurredOnUtc.Should().Be(message.OccurredOnUtc);
         deadLetter.DeadLetteredOnUtc.Should().Be(DateTimeProvider.UtcNow);
 
         await _producer.Received(1)
-            .ProduceAsync(message.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
+            .ProduceAsync(message.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
 
         await _producer.DidNotReceive()
             .ProduceAsync("later-topic", Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
@@ -306,13 +330,13 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         var failing = CreateUnprocessedMessage();
         failing.AggregateId = aggregateId;
         failing.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-10);
-        failing.Type = "failing-topic";
+        failing.Topic = "failing-topic";
         failing.IsBlocking = true;
 
         var later = CreateUnprocessedMessage();
         later.AggregateId = aggregateId;
         later.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        later.Type = "later-topic";
+        later.Topic = "later-topic";
 
         Db.OutboxMessages.AddRange(failing, later);
         await Db.SaveChangesAsync();
@@ -345,7 +369,8 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
             Id = Guid.NewGuid(),
             AggregateId = aggregateId,
             OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-10),
-            Type = "dead-letter-topic",
+            Type = "dead-letter-type",
+            Topic = "dead-letter-topic",
             Content = "{\"key\":\"value\"}",
             IsBlocking = true,
             RetryCount = 5,
@@ -355,7 +380,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         var later = CreateUnprocessedMessage();
         later.AggregateId = aggregateId;
         later.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        later.Type = "later-topic";
+        later.Topic = "later-topic";
 
         Db.DeadLetterOutboxMessages.Add(deadLetter);
         Db.OutboxMessages.Add(later);
@@ -378,12 +403,12 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         // Arrange
         var failing = CreateUnprocessedMessage();
         failing.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-10);
-        failing.Type = "failing-topic";
+        failing.Topic = "failing-topic";
 
         var later = CreateUnprocessedMessage();
         later.AggregateId = failing.AggregateId;
         later.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        later.Type = "later-topic";
+        later.Topic = "later-topic";
 
         Db.OutboxMessages.AddRange(failing, later);
         await Db.SaveChangesAsync();
@@ -410,14 +435,14 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         // Arrange
         var waiting = CreateUnprocessedMessage();
         waiting.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-10);
-        waiting.Type = "waiting-topic";
+        waiting.Topic = "waiting-topic";
         waiting.RetryCount = 1;
         waiting.NextRetryUtc = DateTimeProvider.UtcNow.AddMinutes(5);
 
         var later = CreateUnprocessedMessage();
         later.AggregateId = waiting.AggregateId;
         later.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        later.Type = "later-topic";
+        later.Topic = "later-topic";
 
         Db.OutboxMessages.AddRange(waiting, later);
         await Db.SaveChangesAsync();
@@ -445,7 +470,8 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
             Id = Guid.NewGuid(),
             AggregateId = Guid.NewGuid(),
             OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-10),
-            Type = "dead-letter-topic",
+            Type = "dead-letter-type",
+            Topic = "dead-letter-topic",
             Content = "{\"key\":\"value\"}",
             RetryCount = 5,
             DeadLetteredOnUtc = DateTimeProvider.UtcNow
@@ -454,7 +480,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         var later = CreateUnprocessedMessage();
         later.AggregateId = deadLetter.AggregateId;
         later.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        later.Type = "later-topic";
+        later.Topic = "later-topic";
 
         Db.DeadLetterOutboxMessages.Add(deadLetter);
         Db.OutboxMessages.Add(later);
@@ -484,7 +510,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         var later = CreateUnprocessedMessage();
         later.AggregateId = waiting.AggregateId;
         later.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        later.Type = "later-topic";
+        later.Topic = "later-topic";
 
         Db.OutboxMessages.AddRange(waiting, later);
         await Db.SaveChangesAsync();
@@ -543,6 +569,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
             AggregateId = older.AggregateId,
             OccurredOnUtc = DateTimeProvider.UtcNow.AddDays(-9),
             Type = older.Type,
+            Topic = older.Topic,
             Content = "{\"key\":\"value\"}",
             ProcessedOn = DateTimeProvider.UtcNow.AddDays(-9),
             Outcome = OutboxMessageOutcome.Published
@@ -580,7 +607,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         Db.OutboxMessages.AddRange(older, newer);
         await Db.SaveChangesAsync();
 
-        _producer.ProduceAsync(older.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+        _producer.ProduceAsync(older.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ProduceResult(ProduceStatus.Delivered));
 
         // Act
@@ -608,7 +635,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         Db.OutboxMessages.AddRange(older, newer);
         await Db.SaveChangesAsync();
 
-        _producer.ProduceAsync(older.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+        _producer.ProduceAsync(older.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ProduceResult(ProduceStatus.Delivered));
 
         // Act
@@ -627,7 +654,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         Db.OutboxMessages.Add(message);
         await Db.SaveChangesAsync();
 
-        _producer.ProduceAsync(message.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+        _producer.ProduceAsync(message.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ProduceResult(ProduceStatus.Unavailable, "timed out"));
 
         // Act
@@ -650,7 +677,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         Db.OutboxMessages.Add(message);
         await Db.SaveChangesAsync();
 
-        _producer.ProduceAsync(message.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+        _producer.ProduceAsync(message.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ProduceResult(ProduceStatus.Unavailable, "timed out"));
 
         // Act
@@ -670,12 +697,12 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         // Arrange
         var unavailable = CreateUnprocessedMessage();
         unavailable.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-10);
-        unavailable.Type = "unavailable-topic";
+        unavailable.Topic = "unavailable-topic";
 
         var later = CreateUnprocessedMessage();
         later.AggregateId = unavailable.AggregateId;
         later.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        later.Type = "later-topic";
+        later.Topic = "later-topic";
 
         Db.OutboxMessages.AddRange(unavailable, later);
         await Db.SaveChangesAsync();
@@ -702,7 +729,8 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
             Id = Guid.NewGuid(),
             AggregateId = Guid.NewGuid(),
             OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-20),
-            Type = "dead-letter-topic",
+            Type = "dead-letter-type",
+            Topic = "dead-letter-topic",
             Content = "{\"key\":\"value\"}",
             IsBlocking = true,
             RetryCount = 5,
@@ -714,13 +742,13 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
             var message = CreateUnprocessedMessage();
             message.AggregateId = deadLetter.AggregateId;
             message.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-20 + i);
-            message.Type = "held-topic";
+            message.Topic = "held-topic";
             return message;
         }).ToList();
 
         var healthy = CreateUnprocessedMessage();
         healthy.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-1);
-        healthy.Type = "healthy-topic";
+        healthy.Topic = "healthy-topic";
 
         Db.DeadLetterOutboxMessages.Add(deadLetter);
         Db.OutboxMessages.AddRange(held);
@@ -750,7 +778,8 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
             Id = Guid.NewGuid(),
             AggregateId = Guid.NewGuid(),
             OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-10),
-            Type = "dead-letter-topic",
+            Type = "dead-letter-type",
+            Topic = "dead-letter-topic",
             Content = "{\"key\":\"value\"}",
             IsBlocking = true,
             RetryCount = 5,
@@ -760,7 +789,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         var later = CreateUnprocessedMessage();
         later.AggregateId = deadLetter.AggregateId;
         later.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        later.Type = "later-topic";
+        later.Topic = "later-topic";
 
         Db.DeadLetterOutboxMessages.Add(deadLetter);
         Db.OutboxMessages.Add(later);
@@ -791,7 +820,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
 
         using var cts = new CancellationTokenSource();
 
-        _producer.ProduceAsync(message.Type, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
+        _producer.ProduceAsync(message.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns<ProduceResult>(_ =>
             {
                 cts.Cancel();
@@ -826,7 +855,8 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         Id = Guid.NewGuid(),
         AggregateId = Guid.NewGuid(),
         OccurredOnUtc = DateTimeProvider.UtcNow,
-        Type = $"test-topic-{_testId}",
+        Type = $"test-type-{_testId}",
+        Topic = $"test-topic-{_testId}",
         Content = "{\"key\":\"value\"}",
         ProcessedOn = null
     };

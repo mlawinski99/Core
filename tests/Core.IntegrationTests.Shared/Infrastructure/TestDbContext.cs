@@ -79,7 +79,7 @@ public class TestDbContext(
         {
             entity.ToTable("TestEntities");
             entity.HasKey(e => e.Id);
-            entity.Ignore(e => e.DomainEvents);
+            entity.Ignore(e => e.Events);
         });
 
         modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());

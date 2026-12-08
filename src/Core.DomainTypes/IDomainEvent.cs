@@ -1,7 +1,4 @@
 namespace Core.DomainTypes;
 
-public interface IDomainEvent
-{
-    DateTime OccurredOnUtc { get; }
-    bool IsBlocking => false;
-}
+// in-process only, never written to the outbox
+public interface IDomainEvent : IEvent;

@@ -11,6 +11,7 @@ public class DeadLetterOutboxMessageConfiguration : IEntityTypeConfiguration<Dea
         builder.ToTable("DeadLetterOutboxMessages");
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Type).IsRequired();
+        builder.Property(x => x.Topic).IsRequired();
         builder.Property(x => x.Content).IsRequired();
         builder.HasIndex(x => new { x.AggregateId, x.OccurredOnUtc });
     }
