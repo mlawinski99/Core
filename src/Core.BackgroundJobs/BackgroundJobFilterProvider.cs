@@ -1,5 +1,6 @@
 using System.Reflection;
 using Core.BackgroundJobs.Attributes;
+using Core.BackgroundJobs.Jobs;
 using Hangfire;
 using Hangfire.Common;
 
@@ -10,19 +11,47 @@ public class BackgroundJobFilterProvider(int defaultRetryAttempts) : IJobFilterP
 {
     public IEnumerable<JobFilter> GetFilters(Job job)
     {
-        var concurrency = job.Type.GetCustomAttribute<DisallowConcurrentExecutionAttribute>(inherit: true);
+        var isCommandJob = job.Type == typeof(ExecuteCommandJob);
+
+        // all command jobs share one job type, so their attributes come from the command
+        var source = isCommandJob ? job.Args.FirstOrDefault()?.GetType() : job.Type;
+
+        var concurrency = source?.GetCustomAttribute<DisallowConcurrentExecutionAttribute>(inherit: true);
 
         if (concurrency is not null)
         {
-            yield return new JobFilter(
-                new DisableConcurrentExecutionAttribute(concurrency.TimeoutSeconds), JobFilterScope.Type, order: null);
+            var filter = isCommandJob
+                ? new DisableConcurrentExecutionAttribute(GetCommandLock(job.Args[0], concurrency.Key), concurrency.TimeoutSeconds)
+                : new DisableConcurrentExecutionAttribute(concurrency.TimeoutSeconds);
+
+            yield return new JobFilter(filter, JobFilterScope.Type, order: null);
         }
 
-        var attempts = job.Type.GetCustomAttribute<RetryAttribute>(inherit: true)?.Attempts ?? defaultRetryAttempts;
+        var retry = source?.GetCustomAttribute<RetryAttribute>(inherit: true);
 
         yield return new JobFilter(
-            new AutomaticRetryAttribute { Attempts = attempts, OnAttemptsExceeded = AttemptsExceededAction.Delete },
+            new AutomaticRetryAttribute
+            {
+                Attempts = retry?.Attempts ?? defaultRetryAttempts,
+                OnAttemptsExceeded = AttemptsExceededAction.Fail
+            },
             JobFilterScope.Type,
             order: null);
+    }
+
+    // one lock per command type, or per key value when the command declares a key
+    private static string GetCommandLock(object command, string? key)
+    {
+        var type = command.GetType();
+        var name = $"command-lock:{type.FullName}";
+
+        if (key is null)
+            return name;
+
+        var property = type.GetProperty(key)
+            ?? throw new InvalidOperationException($"{type.Name} has no public property '{key}' to use as its concurrency key");
+
+        // Hangfire formats the lock name with string.Format, so the key value must not contain braces
+        return $"{name}:{property.GetValue(command)}";
     }
 }

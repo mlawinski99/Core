@@ -1,3 +1,4 @@
+using Core.BackgroundJobs.Jobs;
 using Core.Extensions;
 using Hangfire;
 using Hangfire.Common;
@@ -6,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using OpenTelemetry.Trace;
 
 namespace Core.BackgroundJobs;
 
@@ -25,8 +27,9 @@ public static class BackgroundJobsDependencyInstaller
             .Validate(o => o.RetryAttempts >= 0, "BackgroundJobs:RetryAttempts must not be negative")
             .ValidateOnStart();
 
-        services.AddHangfire(config =>
-            config.UsePostgreSqlStorage(options => options.UseNpgsqlConnection(connectionString)));
+        services.AddHangfire(config => config
+            .UseRecommendedSerializerSettings()
+            .UsePostgreSqlStorage(options => options.UseNpgsqlConnection(connectionString)));
 
         services.AddHangfireServer();
 
@@ -34,6 +37,11 @@ public static class BackgroundJobsDependencyInstaller
                       ?? new BackgroundJobsOptions();
 
         JobFilterProviders.Providers.Add(new BackgroundJobFilterProvider(options.RetryAttempts));
+
+        services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddHangfireInstrumentation());
+
+        services.TryAddScoped<IBackgroundJobQueue, BackgroundJobQueue>();
+        services.TryAddScoped<ExecuteCommandJob>();
 
         return services;
     }
