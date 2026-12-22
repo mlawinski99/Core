@@ -35,6 +35,7 @@
     <Project Path="src/Core.Web/Core.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Core.InfrastructureTests.BackgroundJobs/Core.InfrastructureTests.BackgroundJobs.csproj" />
     <Project Path="tests/Core.InfrastructureTests.Caching/Core.InfrastructureTests.Caching.csproj" />
     <Project Path="tests/Core.InfrastructureTests.DataAccessTypes/Core.InfrastructureTests.DataAccessTypes.csproj" />
     <Project Path="tests/Core.InfrastructureTests.Kafka/Core.InfrastructureTests.Kafka.csproj" />

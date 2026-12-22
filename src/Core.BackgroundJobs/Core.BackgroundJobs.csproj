@@ -9,10 +9,18 @@
       <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
       <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
       <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+      <PackageReference Include="OpenTelemetry.Instrumentation.Hangfire" />
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\Core.CQRS\Core.CQRS.csproj" />
       <ProjectReference Include="..\Core.Extensions\Core.Extensions.csproj" />
+      <ProjectReference Include="..\Core.ResultPattern\Core.ResultPattern.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <InternalsVisibleTo Include="Core.UnitTests.BackgroundJobs" />
+      <InternalsVisibleTo Include="Core.InfrastructureTests.BackgroundJobs" />
     </ItemGroup>
 
 </Project>
