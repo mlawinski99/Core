@@ -527,7 +527,7 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
     }
 
     [Fact]
-    public async Task Run_WithNewerPublishedMessageOfSameType_ShouldMarkOlderAsOutdatedWithoutProducing()
+    public async Task Run_WithNewerPublishedMessageOfSameType_ShouldPublishOlder()
     {
         // Arrange
         var older = CreateUnprocessedMessage();
@@ -544,97 +544,6 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         Db.OutboxMessages.AddRange(older, newer);
         await Db.SaveChangesAsync();
 
-        // Act
-        await _job.Run(CancellationToken.None);
-
-        // Assert
-        await _producer.DidNotReceive()
-            .ProduceAsync(Arg.Any<string>(), Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
-
-        var outdated = await Db.OutboxMessages.AsNoTracking().FirstAsync(m => m.Id == older.Id);
-        outdated.Outcome.Should().Be(OutboxMessageOutcome.Outdated);
-        outdated.ProcessedOn.Should().Be(DateTimeProvider.UtcNow);
-    }
-
-    [Fact]
-    public async Task Run_WithNewerArchivedMessageOfSameType_ShouldMarkOlderAsOutdatedWithoutProducing()
-    {
-        // Arrange
-        var older = CreateUnprocessedMessage();
-        older.OccurredOnUtc = DateTimeProvider.UtcNow.AddDays(-10);
-
-        var archived = new ProcessedOutboxMessage
-        {
-            Id = Guid.NewGuid(),
-            AggregateId = older.AggregateId,
-            OccurredOnUtc = DateTimeProvider.UtcNow.AddDays(-9),
-            Type = older.Type,
-            Topic = older.Topic,
-            Content = "{\"key\":\"value\"}",
-            ProcessedOn = DateTimeProvider.UtcNow.AddDays(-9),
-            Outcome = OutboxMessageOutcome.Published
-        };
-
-        Db.OutboxMessages.Add(older);
-        Db.ProcessedOutboxMessages.Add(archived);
-        await Db.SaveChangesAsync();
-
-        // Act
-        await _job.Run(CancellationToken.None);
-
-        // Assert
-        await _producer.DidNotReceive()
-            .ProduceAsync(Arg.Any<string>(), Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>());
-
-        var outdated = await Db.OutboxMessages.AsNoTracking().FirstAsync(m => m.Id == older.Id);
-        outdated.Outcome.Should().Be(OutboxMessageOutcome.Outdated);
-    }
-
-    [Fact]
-    public async Task Run_WithNewerPublishedMessageOfOtherType_ShouldProduce()
-    {
-        // Arrange
-        var older = CreateUnprocessedMessage();
-        older.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-10);
-
-        var newer = CreateUnprocessedMessage();
-        newer.AggregateId = older.AggregateId;
-        newer.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        newer.Type = "other-topic";
-        newer.ProcessedOn = DateTimeProvider.UtcNow.AddMinutes(-4);
-        newer.Outcome = OutboxMessageOutcome.Published;
-
-        Db.OutboxMessages.AddRange(older, newer);
-        await Db.SaveChangesAsync();
-
-        _producer.ProduceAsync(older.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
-            .Returns(new ProduceResult(ProduceStatus.Delivered));
-
-        // Act
-        await _job.Run(CancellationToken.None);
-
-        // Assert
-        var published = await Db.OutboxMessages.AsNoTracking().FirstAsync(m => m.Id == older.Id);
-        published.Outcome.Should().Be(OutboxMessageOutcome.Published);
-    }
-
-    [Fact]
-    public async Task Run_WithNewerPublishedMessageOfSameTypeOnOtherTopic_ShouldProduce()
-    {
-        // Arrange
-        var older = CreateUnprocessedMessage();
-        older.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-10);
-
-        var newer = CreateUnprocessedMessage();
-        newer.AggregateId = older.AggregateId;
-        newer.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        newer.Topic = $"other-topic-{_testId}";
-        newer.ProcessedOn = DateTimeProvider.UtcNow.AddMinutes(-4);
-        newer.Outcome = OutboxMessageOutcome.Published;
-
-        Db.OutboxMessages.AddRange(older, newer);
-        await Db.SaveChangesAsync();
-
         _producer.ProduceAsync(older.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
             .Returns(new ProduceResult(ProduceStatus.Delivered));
 
@@ -645,68 +554,6 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         await _producer.Received(1)
             .ProduceAsync(older.Topic, Arg.Is<OutboxMessage>(m => m.Id == older.Id), Arg.Any<string?>(), Arg.Any<CancellationToken>());
 
-        var published = await Db.OutboxMessages.AsNoTracking().FirstAsync(m => m.Id == older.Id);
-        published.Outcome.Should().Be(OutboxMessageOutcome.Published);
-    }
-
-    [Fact]
-    public async Task Run_WithNewerArchivedMessageOfSameTypeOnOtherTopic_ShouldProduce()
-    {
-        // Arrange
-        var older = CreateUnprocessedMessage();
-        older.OccurredOnUtc = DateTimeProvider.UtcNow.AddDays(-10);
-
-        var archived = new ProcessedOutboxMessage
-        {
-            Id = Guid.NewGuid(),
-            AggregateId = older.AggregateId,
-            OccurredOnUtc = DateTimeProvider.UtcNow.AddDays(-9),
-            Type = older.Type,
-            Topic = $"other-topic-{_testId}",
-            Content = "{\"key\":\"value\"}",
-            ProcessedOn = DateTimeProvider.UtcNow.AddDays(-9),
-            Outcome = OutboxMessageOutcome.Published
-        };
-
-        Db.OutboxMessages.Add(older);
-        Db.ProcessedOutboxMessages.Add(archived);
-        await Db.SaveChangesAsync();
-
-        _producer.ProduceAsync(older.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
-            .Returns(new ProduceResult(ProduceStatus.Delivered));
-
-        // Act
-        await _job.Run(CancellationToken.None);
-
-        // Assert
-        var published = await Db.OutboxMessages.AsNoTracking().FirstAsync(m => m.Id == older.Id);
-        published.Outcome.Should().Be(OutboxMessageOutcome.Published);
-    }
-
-    [Fact]
-    public async Task Run_WithBlockingMessageAndNewerPublishedOfSameType_ShouldProduce()
-    {
-        // Arrange
-        var older = CreateUnprocessedMessage();
-        older.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-10);
-        older.IsBlocking = true;
-
-        var newer = CreateUnprocessedMessage();
-        newer.AggregateId = older.AggregateId;
-        newer.OccurredOnUtc = DateTimeProvider.UtcNow.AddMinutes(-5);
-        newer.ProcessedOn = DateTimeProvider.UtcNow.AddMinutes(-4);
-        newer.Outcome = OutboxMessageOutcome.Published;
-
-        Db.OutboxMessages.AddRange(older, newer);
-        await Db.SaveChangesAsync();
-
-        _producer.ProduceAsync(older.Topic, Arg.Any<OutboxMessage>(), Arg.Any<string?>(), Arg.Any<CancellationToken>())
-            .Returns(new ProduceResult(ProduceStatus.Delivered));
-
-        // Act
-        await _job.Run(CancellationToken.None);
-
-        // Assert
         var published = await Db.OutboxMessages.AsNoTracking().FirstAsync(m => m.Id == older.Id);
         published.Outcome.Should().Be(OutboxMessageOutcome.Published);
     }
