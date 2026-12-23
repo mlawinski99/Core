@@ -28,14 +28,7 @@ public class ProcessOutboxMessagesJob<TContext>(
     public async Task Run(CancellationToken cancellationToken)
     {
         var messages = await LoadPublishableAsync(cancellationToken);
-        var outdatedIds = await LoadOutdatedIdsAsync(messages, cancellationToken);
-
-        foreach (var message in messages.Where(m => outdatedIds.Contains(m.Id)))
-        {
-            MarkOutdated(message);
-        }
-
-        var outcomes = await PublishAsync([.. messages.Where(m => !outdatedIds.Contains(m.Id))], cancellationToken);
+        var outcomes = await PublishAsync(messages, cancellationToken);
 
         foreach (var outcome in outcomes)
         {
@@ -75,37 +68,6 @@ public class ProcessOutboxMessagesJob<TContext>(
             .ToListAsync(cancellationToken);
     }
 
-    private Task<List<Guid>> LoadOutdatedIdsAsync(List<OutboxMessage> messages, CancellationToken cancellationToken)
-    {
-        var nonBlockingIds = messages
-            .Where(m => !m.IsBlocking)
-            .Select(m => m.Id)
-            .ToList();
-
-        return db.OutboxMessages
-            .Where(m =>
-                // non-blocking messages of this batch
-                nonBlockingIds.Contains(m.Id)
-
-                // a newer one of the same type and aggregate is published
-                && (db.OutboxMessages.Any(newer =>
-                        newer.AggregateId == m.AggregateId
-                        && newer.Type == m.Type
-                        && newer.Topic == m.Topic
-                        && newer.OccurredOnUtc > m.OccurredOnUtc
-                        && newer.Outcome == OutboxMessageOutcome.Published)
-
-                    // or already archived, e.g. when a dead letter is replayed days later
-                    || db.ProcessedOutboxMessages.Any(newer =>
-                        newer.AggregateId == m.AggregateId
-                        && newer.Type == m.Type
-                        && newer.Topic == m.Topic
-                        && newer.OccurredOnUtc > m.OccurredOnUtc
-                        && newer.Outcome == OutboxMessageOutcome.Published)))
-            .Select(m => m.Id)
-            .ToListAsync(cancellationToken);
-    }
-
     private async Task<List<PublishOutcome>> PublishAsync(List<OutboxMessage> messages, CancellationToken cancellationToken)
     {
         var outcomesPerAggregate = await Task.WhenAll(messages
@@ -137,15 +99,6 @@ public class ProcessOutboxMessagesJob<TContext>(
     private static bool StopsAggregate(OutboxMessage message, ProduceResult result) =>
         result.Status == ProduceStatus.Unavailable
         || (result.Status == ProduceStatus.Rejected && message.IsBlocking);
-
-    private void MarkOutdated(OutboxMessage message)
-    {
-        message.ProcessedOn = dateTimeProvider.UtcNow;
-        message.Outcome = OutboxMessageOutcome.Outdated;
-
-        logger.LogInformation("Outbox message {MessageId} of type {Type} for aggregate {AggregateId} outdated by a newer published message",
-            message.Id, message.Type, message.AggregateId);
-    }
 
     private void Apply(PublishOutcome outcome)
     {
