@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
       <ProjectReference Include="..\Core.DateTimeProvider\Core.DateTimeProvider.csproj" />
+      <ProjectReference Include="..\Core.DomainEvents\Core.DomainEvents.csproj" />
       <ProjectReference Include="..\Core.DomainTypes\Core.DomainTypes.csproj" />
       <ProjectReference Include="..\Core.Encryption\Core.Encryption.csproj" />
       <ProjectReference Include="..\Core.Logger\Core.Logger.csproj" />

@@ -17,6 +17,7 @@
     <ItemGroup>
         <ProjectReference Include="..\Core.IntegrationTests.Shared\Core.IntegrationTests.Shared.csproj" />
         <ProjectReference Include="..\..\src\Core.DataAccessTypes\Core.DataAccessTypes.csproj" />
+        <ProjectReference Include="..\..\src\Core.DomainEvents\Core.DomainEvents.csproj" />
     </ItemGroup>
 
 </Project>

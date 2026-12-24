@@ -13,6 +13,8 @@ public class TestEntity : AggregateRoot
     public void RaiseRenamedEvent(DateTime nowUtc) => AddEvent(new TestEntityRenamedEvent(Id, nowUtc));
 
     public void RaiseEventWithTopic(DateTime nowUtc, string topic) => AddEvent(new TestEntityTopicEvent(Id, nowUtc, topic));
+
+    public void RaiseDomainEvent(IDomainEvent domainEvent) => AddEvent(domainEvent);
 }
 
 public record TestEntityCreatedEvent(Guid AggregateId, DateTime OccurredOnUtc) : IIntegrationEvent
