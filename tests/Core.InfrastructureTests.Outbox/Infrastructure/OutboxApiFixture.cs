@@ -6,9 +6,11 @@ using Core.DateTimeProvider;
 using Core.IntegrationTests.Shared.Fixtures;
 using Core.IntegrationTests.Shared.Infrastructure;
 using Core.Json;
+using Core.KafkaProducer;
 using Core.Logger;
 using Core.Outbox;
 using Core.Outbox.Controllers;
+using Core.Outbox.Entities;
 using Core.Permissions;
 using Core.RequestContext;
 using Hangfire;
@@ -45,6 +47,8 @@ public class OutboxApiFixture : IAsyncLifetime
         builder.Services.AddSingleton<IJsonSerializer, TestJsonSerializer>();
         // AddOutbox schedules its jobs on start; no Hangfire storage in these tests
         builder.Services.AddSingleton(Substitute.For<IRecurringJobManager>());
+        // no Kafka in these tests; the outbox job only has to be constructible
+        builder.Services.AddSingleton(Substitute.For<IProducer<OutboxMessage>>());
         builder.Services.AddSingleton<IDateTimeProvider>(DateTimeProvider);
         builder.Services.AddAppLogger();
         builder.Services.AddSingleton(Substitute.For<ICacheService>());

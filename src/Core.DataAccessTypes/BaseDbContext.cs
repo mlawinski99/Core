@@ -18,8 +18,13 @@ public abstract class BaseDbContext(
     {
         if (interceptors.Any())
         {
-            // domain event handlers run first, so the other interceptors see their changes
-            optionsBuilder.AddInterceptors(interceptors.OrderByDescending(i => i is DomainEventInterceptor));
+            // check the client's version before handlers add their changes, stamp and stage after them
+            optionsBuilder.AddInterceptors(interceptors.OrderBy(i => i switch
+            {
+                ExpectedVersionInterceptor => 0,
+                DomainEventInterceptor => 1,
+                _ => 2
+            }));
             optionsBuilder.EnableServiceProviderCaching(false);
         }
 

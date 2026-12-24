@@ -9,10 +9,14 @@ internal sealed class DomainEventInterceptor(DomainEventDispatcher dispatcher) :
 {
     private const int MaxRounds = 10;
 
+    private bool _isDispatching;
+
     public override InterceptionResult<int> SavingChanges(
         DbContextEventData eventData,
         InterceptionResult<int> result)
     {
+        EnsureNotDispatching();
+
         if (eventData.Context is not null && HasPendingEvents(eventData.Context))
             throw new InvalidOperationException(
                 "Domain events are pending and their handlers are async; use SaveChangesAsync instead of SaveChanges");
@@ -25,14 +29,27 @@ internal sealed class DomainEventInterceptor(DomainEventDispatcher dispatcher) :
         InterceptionResult<int> result,
         CancellationToken cancellationToken = default)
     {
+        EnsureNotDispatching();
+
         if (eventData.Context is not null)
             await DispatchEventsAsync(eventData.Context, cancellationToken);
 
         return await base.SavingChangesAsync(eventData, result, cancellationToken);
     }
 
+    private void EnsureNotDispatching()
+    {
+        if (_isDispatching)
+        {
+            throw new InvalidOperationException(
+                "A domain event handler must not call SaveChanges; the save that dispatched the event writes its changes");
+        }
+    }
+
     private async Task DispatchEventsAsync(DbContext context, CancellationToken cancellationToken)
     {
+        _isDispatching = true;
+
         try
         {
             for (var round = 0; round < MaxRounds; round++)
@@ -57,6 +74,10 @@ internal sealed class DomainEventInterceptor(DomainEventDispatcher dispatcher) :
             // the events are already cleared, so a second save would write the change without its handlers
             context.ChangeTracker.Clear();
             throw;
+        }
+        finally
+        {
+            _isDispatching = false;
         }
     }
 
