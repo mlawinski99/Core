@@ -1,6 +1,8 @@
 using Core.DateTimeProvider;
+using Core.DomainEvents;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Core.DataAccessTypes;
 
@@ -9,6 +11,8 @@ public static class DataAccessTypesDependencyInstaller
     public static IServiceCollection AddSharedDataAccessTypes(this IServiceCollection services)
     {
         services.AddDateProvider();
+        services.TryAddScoped<DomainEventDispatcher>();
+        services.AddScoped<IInterceptor, DomainEventInterceptor>();
         services.AddScoped<IInterceptor, EncryptableInterceptor>();
         services.AddScoped<IInterceptor, VersionableInterceptor>();
         services.AddScoped<IInterceptor, AuditableInterceptor>();

@@ -18,7 +18,8 @@ public abstract class BaseDbContext(
     {
         if (interceptors.Any())
         {
-            optionsBuilder.AddInterceptors(interceptors);
+            // domain event handlers run first, so the other interceptors see their changes
+            optionsBuilder.AddInterceptors(interceptors.OrderByDescending(i => i is DomainEventInterceptor));
             optionsBuilder.EnableServiceProviderCaching(false);
         }
 
