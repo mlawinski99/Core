@@ -14,7 +14,9 @@ namespace Core.InfrastructureTests.DataAccessTypes;
 public class VersionableInterceptorTests(PostgresFixture postgresFixture) : IntegrationTestBase(postgresFixture)
 {
     protected override TestDbContext CreateDbContext() =>
-        PostgresFixture.CreateDbContext(new VersionableInterceptor(ExpectedVersionProvider, new TestLogger<VersionableInterceptor>()));
+        PostgresFixture.CreateDbContext(
+            new ExpectedVersionInterceptor(ExpectedVersionProvider, new TestLogger<ExpectedVersionInterceptor>()),
+            new VersionableInterceptor());
 
     [Theory]
     [InlineData(true)]
@@ -87,8 +89,8 @@ public class VersionableInterceptorTests(PostgresFixture postgresFixture) : Inte
         await Db.SaveChangesAsync();
         var originalId = entity.Id;
 
-        await using var firstDb = PostgresFixture.CreateDbContext(new VersionableInterceptor(ExpectedVersionProvider, new TestLogger<VersionableInterceptor>()));
-        await using var secondDb = PostgresFixture.CreateDbContext(new VersionableInterceptor(ExpectedVersionProvider, new TestLogger<VersionableInterceptor>()));
+        await using var firstDb = PostgresFixture.CreateDbContext(new VersionableInterceptor());
+        await using var secondDb = PostgresFixture.CreateDbContext(new VersionableInterceptor());
 
         var firstEntity = await firstDb.VersionableEntities.FirstAsync(e => e.Id == originalId);
         var secondEntity = await secondDb.VersionableEntities.FirstAsync(e => e.Id == originalId);

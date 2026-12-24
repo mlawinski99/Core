@@ -12,6 +12,7 @@ public static class DataAccessTypesDependencyInstaller
     {
         services.AddDateProvider();
         services.TryAddScoped<DomainEventDispatcher>();
+        services.AddScoped<IInterceptor, ExpectedVersionInterceptor>();
         services.AddScoped<IInterceptor, DomainEventInterceptor>();
         services.AddScoped<IInterceptor, EncryptableInterceptor>();
         services.AddScoped<IInterceptor, VersionableInterceptor>();

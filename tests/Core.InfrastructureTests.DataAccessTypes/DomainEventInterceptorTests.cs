@@ -173,6 +173,67 @@ public class DomainEventInterceptorTests(PostgresFixture postgresFixture)
     }
 
     [Fact]
+    public async Task SaveChangesAsync_WithStaleExpectedVersionAndHandlerChangingVersionable_ShouldThrowAndSaveNothing()
+    {
+        // Arrange
+        var edited = new VersionableEntity { Name = "Original" };
+        var changedByHandler = new VersionableEntity { Name = "Original" };
+        Db.VersionableEntities.AddRange(edited, changedByHandler);
+        await Db.SaveChangesAsync();
+
+        edited.Name = "Newer edit";
+        await Db.SaveChangesAsync();
+
+        // the client still edits version 0, the newest one is 1
+        ExpectedVersionProvider.ExpectedVersion = 0;
+        edited.Name = "Stale edit";
+
+        var entity = new TestEntity { Name = "Test" };
+        entity.RaiseDomainEvent(new ChangeStampedEntitiesEvent(
+            Guid.NewGuid(), Guid.NewGuid(), changedByHandler.Id, DateTimeProvider.UtcNow));
+        Db.TestEntities.Add(entity);
+
+        // Act
+        var save = () => Db.SaveChangesAsync();
+
+        // Assert
+        await save.Should().ThrowAsync<DbUpdateConcurrencyException>();
+
+        await using var db = PostgresFixture.CreateDbContext();
+        var savedEdited = await db.VersionableEntities.SingleAsync(x => x.Id == edited.Id);
+        var savedChangedByHandler = await db.VersionableEntities.SingleAsync(x => x.Id == changedByHandler.Id);
+
+        savedEdited.Name.Should().Be("Newer edit");
+        savedChangedByHandler.Name.Should().Be("Original");
+    }
+
+    [Fact]
+    public async Task SaveChangesAsync_WhenOnlyHandlerChangesVersionable_ShouldIgnoreExpectedVersion()
+    {
+        // Arrange
+        var changedByHandler = new VersionableEntity { Name = "Original" };
+        Db.VersionableEntities.Add(changedByHandler);
+        await Db.SaveChangesAsync();
+
+        // sent by the client for another entity, doesn't match changedByHandler (version 0)
+        ExpectedVersionProvider.ExpectedVersion = 5;
+
+        var entity = new TestEntity { Name = "Test" };
+        entity.RaiseDomainEvent(new ChangeStampedEntitiesEvent(
+            Guid.NewGuid(), Guid.NewGuid(), changedByHandler.Id, DateTimeProvider.UtcNow));
+        Db.TestEntities.Add(entity);
+
+        // Act
+        await Db.SaveChangesAsync();
+
+        // Assert
+        await using var db = PostgresFixture.CreateDbContext();
+        var saved = await db.VersionableEntities.SingleAsync(x => x.Id == changedByHandler.Id);
+
+        saved.Name.Should().Be("Changed");
+    }
+
+    [Fact]
     public async Task SaveChangesAsync_WhenHandlersRaiseEventsUpToRoundLimit_ShouldDispatchAllInSameSave()
     {
         // Arrange
@@ -266,16 +327,19 @@ public class DomainEventInterceptorTests(PostgresFixture postgresFixture)
             await seedContext.SaveChangesAsync();
         }
 
-        // duplicate id makes the first save fail in the database, after the handler ran
-        var entity = new TestEntity { Id = existing.Id, Name = "Test" };
+        var entity = new TestEntity { Name = "Test" };
         entity.RaiseDomainEvent(new ChainedEvent(entity.Id, Remaining: 0, DateTimeProvider.UtcNow));
         Db.TestEntities.Add(entity);
+
+        // duplicate id makes the first save fail in the database, after the handler ran
+        var duplicate = new TestEntity { Id = existing.Id, Name = "Duplicate" };
+        Db.TestEntities.Add(duplicate);
 
         // Act
         var failedSave = () => Db.SaveChangesAsync();
         await failedSave.Should().ThrowAsync<DbUpdateException>();
 
-        entity.Id = Guid.NewGuid();
+        Db.Entry(duplicate).State = EntityState.Detached;
         await Db.SaveChangesAsync();
 
         // Assert
@@ -308,6 +372,32 @@ public class DomainEventInterceptorTests(PostgresFixture postgresFixture)
 
         written.Should().Be(0);
         saved.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task SaveChangesAsync_WhenHandlerSaves_ShouldThrowAndAllowLaterSave()
+    {
+        // Arrange
+        var entity = new TestEntity { Name = "Test" };
+        // its handler calls SaveChangesAsync
+        entity.RaiseDomainEvent(new SavingEvent(DateTimeProvider.UtcNow));
+        Db.TestEntities.Add(entity);
+        var later = new TestEntity { Name = "Later" };
+
+        // Act
+        var save = () => Db.SaveChangesAsync();
+        await save.Should().ThrowAsync<InvalidOperationException>().WithMessage("*must not call SaveChanges*");
+
+        Db.TestEntities.Add(later);
+        await Db.SaveChangesAsync();
+
+        // Assert
+        await using var db = PostgresFixture.CreateDbContext();
+        var saved = await db.TestEntities.AnyAsync(x => x.Id == entity.Id);
+        var savedLater = await db.TestEntities.AnyAsync(x => x.Id == later.Id);
+
+        saved.Should().BeFalse();
+        savedLater.Should().BeTrue();
     }
 }
 
@@ -382,4 +472,12 @@ public class FailingEventHandler(TestDbContext db) : IDomainEventHandler<Failing
 
         throw new InvalidOperationException("handler failed");
     }
+}
+
+public record SavingEvent(DateTime OccurredOnUtc) : IDomainEvent;
+
+public class SavingEventHandler(TestDbContext db) : IDomainEventHandler<SavingEvent>
+{
+    public Task Handle(SavingEvent domainEvent, CancellationToken cancellationToken) =>
+        db.SaveChangesAsync(cancellationToken);
 }
