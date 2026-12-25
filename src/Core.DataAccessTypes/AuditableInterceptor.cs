@@ -6,17 +6,9 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Core.DataAccessTypes;
 
-public class AuditableInterceptor : SaveChangesInterceptor
+internal class AuditableInterceptor(IDateTimeProvider dateTimeProvider, IUserProvider userProvider)
+    : SaveChangesInterceptor
 {
-    private readonly IDateTimeProvider _dateTimeProvider;
-    private readonly IUserProvider _userProvider;
-
-    public AuditableInterceptor(IDateTimeProvider dateTimeProvider, IUserProvider userProvider)
-    {
-        _dateTimeProvider = dateTimeProvider;
-        _userProvider = userProvider;
-    }
-
     public override InterceptionResult<int> SavingChanges(
         DbContextEventData eventData,
         InterceptionResult<int> result)
@@ -46,18 +38,18 @@ public class AuditableInterceptor : SaveChangesInterceptor
                 {
                     if (entry.State == EntityState.Added)
                     {
-                        auditableWithUser.CreatedBy = _userProvider.UserId;
-                        auditableWithUser.DateCreatedUtc = _dateTimeProvider.UtcNow;
+                        auditableWithUser.CreatedBy = userProvider.UserId;
+                        auditableWithUser.DateCreatedUtc = dateTimeProvider.UtcNow;
                     }
 
-                    auditableWithUser.ModifiedBy = _userProvider.UserId;
-                    auditableWithUser.DateModifiedUtc = _dateTimeProvider.UtcNow;
+                    auditableWithUser.ModifiedBy = userProvider.UserId;
+                    auditableWithUser.DateModifiedUtc = dateTimeProvider.UtcNow;
                 }
                 else if (entry.Entity is IAuditable auditable)
                 {
                     if (entry.State == EntityState.Added)
-                        auditable.DateCreatedUtc = _dateTimeProvider.UtcNow;
-                    auditable.DateModifiedUtc = _dateTimeProvider.UtcNow;
+                        auditable.DateCreatedUtc = dateTimeProvider.UtcNow;
+                    auditable.DateModifiedUtc = dateTimeProvider.UtcNow;
                 }
             }
         }

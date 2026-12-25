@@ -10,4 +10,8 @@
       <ProjectReference Include="..\Core.Logger\Core.Logger.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <InternalsVisibleTo Include="Core.KeycloakSync" />
+    </ItemGroup>
+
 </Project>

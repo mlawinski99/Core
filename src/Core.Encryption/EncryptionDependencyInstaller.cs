@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Core.Encryption;
 
-public static class EncryptionDependencyInstaller
+internal static class EncryptionDependencyInstaller
 {
     public static IServiceCollection AddEncryption(this IServiceCollection services, IConfiguration configuration)
     {

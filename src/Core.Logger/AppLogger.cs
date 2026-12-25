@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Core.Logger;
 
-public class AppLogger<T>(ILoggerFactory loggerFactory) : IAppLogger<T>
+internal class AppLogger<T>(ILoggerFactory loggerFactory) : IAppLogger<T>
 {
     private readonly ILogger<T> _logger = loggerFactory.CreateLogger<T>();
 

@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Core.Validation;
 
-public static class ValidationDependencyInstaller
+internal static class ValidationDependencyInstaller
 {
     public static IServiceCollection AddValidation(this IServiceCollection services)
     {

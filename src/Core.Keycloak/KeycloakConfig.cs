@@ -1,7 +1,7 @@
 namespace Core.Keycloak;
 
 // @TODO move to shared
-public class KeycloakConfig
+internal class KeycloakConfig
 {
     public const string SectionName = "Keycloak";
 

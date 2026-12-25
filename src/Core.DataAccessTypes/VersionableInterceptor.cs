@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Core.DataAccessTypes;
 
-public class VersionableInterceptor : SaveChangesInterceptor
+internal class VersionableInterceptor : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(
         DbContextEventData eventData,

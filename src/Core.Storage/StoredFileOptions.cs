@@ -1,6 +1,6 @@
 namespace Core.Storage;
 
-public class StoredFileOptions
+internal class StoredFileOptions
 {
     public const string SectionName = "StoredFiles";
 

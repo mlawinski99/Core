@@ -37,7 +37,7 @@ public class UsersApiFixture : IAsyncLifetime
 
         builder.Services.AddCqrs(typeof(RegisterUser).Assembly);
         builder.Services.AddValidation();
-        builder.Services.AddValidatorsFromAssembly(typeof(RegisterUser).Assembly);
+        builder.Services.AddValidatorsFromAssembly(typeof(RegisterUser).Assembly, includeInternalTypes: true);
         builder.Services.AddAppLogger();
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<IUserProvider, UserProvider>();

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace Core.Observability;
 
-public class CorrelationIdMiddleware
+internal class CorrelationIdMiddleware
 {
     private const string CorrelationIdHeader = "X-Correlation-Id";
     private readonly RequestDelegate _next;

@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 
 namespace Core.KafkaProducer;
 
-public class KafkaProducer<T> : IProducer<T>, IDisposable
+internal class KafkaProducer<T> : IProducer<T>, IDisposable
 {
     private readonly ProducerConfig _config;
     private readonly IAppLogger<KafkaProducer<T>> _logger;

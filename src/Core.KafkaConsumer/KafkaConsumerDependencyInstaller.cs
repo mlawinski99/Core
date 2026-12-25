@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Core.KafkaConsumer;
 
-public static class KafkaConsumerDependencyInstaller
+internal static class KafkaConsumerDependencyInstaller
 {
     private static readonly string[] AllowedAutoOffsetResets = ["earliest", "latest"];
 

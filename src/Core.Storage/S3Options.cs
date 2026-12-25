@@ -1,6 +1,6 @@
 namespace Core.Storage;
 
-public class S3Options
+internal class S3Options
 {
     public const string SectionName = "S3";
 

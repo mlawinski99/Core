@@ -3,7 +3,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace Core.BackgroundJobs;
 
-public class RecurringJobScheduleHost(IRecurringJobManager recurringJobManager, Action<IRecurringJobManager> schedule)
+internal class RecurringJobScheduleHost(IRecurringJobManager recurringJobManager, Action<IRecurringJobManager> schedule)
     : IHostedService
 {
     public Task StartAsync(CancellationToken cancellationToken)

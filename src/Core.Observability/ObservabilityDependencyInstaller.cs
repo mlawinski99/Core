@@ -9,7 +9,7 @@ using OpenTelemetry.Trace;
 
 namespace Core.Observability;
 
-public static class ObservabilityDependencyInstaller
+internal static class ObservabilityDependencyInstaller
 {
     public static IHostApplicationBuilder AddObservability(
         this IHostApplicationBuilder builder,
@@ -51,6 +51,7 @@ public static class ObservabilityDependencyInstaller
         builder.Services.AddOpenTelemetry()
             .WithTracing(tracing => tracing
                 .SetResourceBuilder(resourceBuilder)
+                .AddSource("Core.CQRS")
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
                 .AddOtlpExporter(ConfigureTraces))

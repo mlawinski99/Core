@@ -2,7 +2,7 @@ using Newtonsoft.Json;
 
 namespace Core.Json;
 
-public class JsonSerializer : IJsonSerializer
+internal class JsonSerializer : IJsonSerializer
 {
     public T Deserialize<T>(string value)
     {

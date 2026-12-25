@@ -3,10 +3,10 @@ using Core.IntegrationTests.Shared;
 using Core.IntegrationTests.Shared.Fixtures;
 using Core.IntegrationTests.Shared.Infrastructure;
 using Core.KeycloakSync;
-using Core.Logger;
+using Core.Tests.Shared;
+using Microsoft.Extensions.Logging;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
-using NSubstitute;
 using Xunit;
 
 namespace Core.InfrastructureTests.KeycloakIntegration;
@@ -35,7 +35,7 @@ public class KeycloakEventProcessorTests(PostgresFixture postgresFixture, Keyclo
         await Db.SaveChangesAsync();
 
         var keycloakService = keycloakFixture.CreateKeycloakService();
-        var logger = Substitute.For<IAppLogger<KeycloakEventProcessor<TestDbContext>>>();
+        var logger = new TestLogger<KeycloakEventProcessor<TestDbContext>>();
         var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakService, Encryptor,
             DateTimeProvider, logger);
 
@@ -80,7 +80,7 @@ public class KeycloakEventProcessorTests(PostgresFixture postgresFixture, Keyclo
         await Db.SaveChangesAsync();
 
         var keycloakService = keycloakFixture.CreateKeycloakService();
-        var logger = Substitute.For<IAppLogger<KeycloakEventProcessor<TestDbContext>>>();
+        var logger = new TestLogger<KeycloakEventProcessor<TestDbContext>>();
         var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakService, Encryptor,
             DateTimeProvider, logger);
 
@@ -124,7 +124,7 @@ public class KeycloakEventProcessorTests(PostgresFixture postgresFixture, Keyclo
         await Db.SaveChangesAsync();
 
         var keycloakService = keycloakFixture.CreateKeycloakService();
-        var logger = Substitute.For<IAppLogger<KeycloakEventProcessor<TestDbContext>>>();
+        var logger = new TestLogger<KeycloakEventProcessor<TestDbContext>>();
         var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakService, Encryptor,
             DateTimeProvider, logger);
 
@@ -179,7 +179,7 @@ public class KeycloakEventProcessorTests(PostgresFixture postgresFixture, Keyclo
         Db.KeycloakAdminEvents.AddRange(failingEvent, validEvent);
         await Db.SaveChangesAsync();
 
-        var logger = Substitute.For<IAppLogger<KeycloakEventProcessor<TestDbContext>>>();
+        var logger = new TestLogger<KeycloakEventProcessor<TestDbContext>>();
         var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakFixture.CreateKeycloakService(),
             Encryptor, DateTimeProvider, logger);
 
@@ -209,8 +209,8 @@ public class KeycloakEventProcessorTests(PostgresFixture postgresFixture, Keyclo
             .FirstAsync(e => e.Id == failingEvent.Id);
         unprocessedFailedEvent.IsProcessed.Should().BeFalse();
 
-        logger.Received(1).LogError(Arg.Any<Exception>(), Arg.Any<string>(),
-            Arg.Is<object[]>(args => args.Contains(failingEvent.Id)));
+        logger.Entries.Should().ContainSingle(e =>
+            e.Level == LogLevel.Error && e.Exception != null && e.Args.Contains(failingEvent.Id));
     }
 
     [Fact]
@@ -221,7 +221,7 @@ public class KeycloakEventProcessorTests(PostgresFixture postgresFixture, Keyclo
         await Db.KeycloakAdminEvents.ExecuteDeleteAsync();
 
         var keycloakService = keycloakFixture.CreateKeycloakService();
-        var logger = Substitute.For<IAppLogger<KeycloakEventProcessor<TestDbContext>>>();
+        var logger = new TestLogger<KeycloakEventProcessor<TestDbContext>>();
         var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakService, Encryptor,
             DateTimeProvider, logger);
 

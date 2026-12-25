@@ -13,7 +13,7 @@ namespace Core.BackgroundJobs;
 
 public static class BackgroundJobsDependencyInstaller
 {
-    public static IServiceCollection AddBackgroundJobs(
+    internal static IServiceCollection AddBackgroundJobs(
         this IServiceCollection services, IConfiguration configuration, string connectionStringName)
     {
         if (connectionStringName.IsNullOrEmpty())

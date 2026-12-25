@@ -44,7 +44,7 @@ public class KeycloakFixture : IAsyncLifetime
 
     public async Task DisposeAsync() => await _container.DisposeAsync();
 
-    public KeycloakConfig CreateKeycloakConfig() => new()
+    internal KeycloakConfig CreateKeycloakConfig() => new()
     {
         AuthServerUrl = BaseUrl,
         Realm = Realm,

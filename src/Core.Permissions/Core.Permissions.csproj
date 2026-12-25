@@ -14,8 +14,4 @@
         <ProjectReference Include="..\Core.RequestContext\Core.RequestContext.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-        <InternalsVisibleTo Include="Core.IntegrationTests.Permissions" />
-    </ItemGroup>
-
 </Project>

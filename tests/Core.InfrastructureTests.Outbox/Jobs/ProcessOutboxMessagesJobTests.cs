@@ -2,11 +2,12 @@ using Core.IntegrationTests.Shared;
 using Core.IntegrationTests.Shared.Fixtures;
 using Core.IntegrationTests.Shared.Infrastructure;
 using Core.KafkaProducer;
-using Core.Logger;
 using Core.Outbox;
 using Core.Outbox.Entities;
 using Core.Outbox.Jobs;
 using Core.Outbox.Commands;
+using Core.Tests.Shared;
+using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using FluentAssertions;
@@ -19,8 +20,7 @@ namespace Core.InfrastructureTests.Outbox.Jobs;
 public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : IntegrationTestBase(postgresFixture)
 {
     private readonly IProducer<OutboxMessage> _producer = Substitute.For<IProducer<OutboxMessage>>();
-    private readonly IAppLogger<ProcessOutboxMessagesJob<TestDbContext>> _logger =
-        Substitute.For<IAppLogger<ProcessOutboxMessagesJob<TestDbContext>>>();
+    private readonly TestLogger<ProcessOutboxMessagesJob<TestDbContext>> _logger = new();
     private readonly string _testId = Guid.NewGuid().ToString();
 
     private ProcessOutboxMessagesJob<TestDbContext> _job = null!;
@@ -68,9 +68,11 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         updated.Outcome.Should().Be(OutboxMessageOutcome.Published);
         updated.ProcessedOn.Should().Be(DateTimeProvider.UtcNow);
 
-        _logger.Received().LogInformation(
-            Arg.Is<string>(s => s.Contains("Published outbox message")),
-            Arg.Is<object[]>(args => args.Any(a => a.Equals(message.Id)) && args.Any(a => a.Equals("trace-id"))));
+        _logger.Entries.Should().Contain(e =>
+            e.Level == LogLevel.Information
+            && e.Message.Contains("Published outbox message")
+            && e.Args.Contains(message.Id)
+            && e.Args.Contains("trace-id"));
     }
 
     [Fact]
@@ -115,9 +117,8 @@ public class ProcessOutboxMessagesJobTests(PostgresFixture postgresFixture) : In
         updated.Outcome.Should().BeNull();
         updated.ProcessedOn.Should().BeNull();
 
-        _logger.Received().LogWarning(
-            Arg.Is<string>(s => s.Contains("Retry")),
-            Arg.Is<object[]>(args => args.Any(a => a.Equals(message.Id))));
+        _logger.Entries.Should().Contain(e =>
+            e.Level == LogLevel.Warning && e.Message.Contains("Retry") && e.Args.Contains(message.Id));
     }
 
     [Fact]

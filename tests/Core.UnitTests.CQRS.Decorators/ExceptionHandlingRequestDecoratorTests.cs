@@ -1,8 +1,9 @@
 using Core.CQRS;
 using Core.CQRS.Decorators;
 using Core.DomainTypes;
-using Core.Logger;
 using Core.ResultPattern;
+using Core.Tests.Shared;
+using Microsoft.Extensions.Logging;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using NSubstitute;
@@ -13,11 +14,9 @@ namespace Core.UnitTests.CQRS.Decorators;
 
 public class ExceptionHandlingRequestDecoratorTests
 {
-    private readonly IAppLogger<ExceptionHandlingRequestDecorator<TestCommand, Result>> _commandLogger =
-        Substitute.For<IAppLogger<ExceptionHandlingRequestDecorator<TestCommand, Result>>>();
+    private readonly TestLogger<ExceptionHandlingRequestDecorator<TestCommand, Result>> _commandLogger = new();
 
-    private readonly IAppLogger<ExceptionHandlingRequestDecorator<TestQuery, Result<int>>> _queryLogger =
-        Substitute.For<IAppLogger<ExceptionHandlingRequestDecorator<TestQuery, Result<int>>>>();
+    private readonly TestLogger<ExceptionHandlingRequestDecorator<TestQuery, Result<int>>> _queryLogger = new();
 
     [Fact]
     public async Task Handle_WhenCommandSucceeds_ShouldReturnResult()
@@ -70,7 +69,7 @@ public class ExceptionHandlingRequestDecoratorTests
 
         await decorator.Handle(new TestCommand("test"), CancellationToken.None);
 
-        _commandLogger.Received(1).LogError(exception, Arg.Any<string>(), Arg.Any<object[]>());
+        _commandLogger.Entries.Should().ContainSingle(e => e.Level == LogLevel.Error && e.Exception == exception);
     }
 
     [Fact]
@@ -98,8 +97,8 @@ public class ExceptionHandlingRequestDecoratorTests
 
         await decorator.Handle(new TestCommand("test"), CancellationToken.None);
 
-        _commandLogger.Received(1).LogWarning(Arg.Any<string>(), Arg.Any<object[]>());
-        _commandLogger.DidNotReceive().LogError(Arg.Any<Exception>(), Arg.Any<string>(), Arg.Any<object[]>());
+        _commandLogger.Entries.Should().ContainSingle(e => e.Level == LogLevel.Warning);
+        _commandLogger.Entries.Should().NotContain(e => e.Level == LogLevel.Error);
     }
 
     [Fact]
@@ -114,8 +113,8 @@ public class ExceptionHandlingRequestDecoratorTests
         var act = () => decorator.Handle(new TestCommand("test"), cancelledToken);
 
         await act.Should().ThrowAsync<OperationCanceledException>();
-        _commandLogger.Received(1).LogInformation(Arg.Any<string>(), Arg.Any<object[]>());
-        _commandLogger.DidNotReceive().LogError(Arg.Any<Exception>(), Arg.Any<string>(), Arg.Any<object[]>());
+        _commandLogger.Entries.Count(e => e.Level == LogLevel.Information).Should().Be(1);
+        _commandLogger.Entries.Should().NotContain(e => e.Level == LogLevel.Error);
     }
 
     [Fact]
@@ -130,8 +129,8 @@ public class ExceptionHandlingRequestDecoratorTests
 
         result.IsSuccess.Should().BeFalse();
         result.Code.Should().Be(ResultCode.InternalError);
-        _commandLogger.Received(1).LogError(Arg.Any<Exception>(), Arg.Any<string>(), Arg.Any<object[]>());
-        _commandLogger.DidNotReceive().LogInformation(Arg.Any<string>(), Arg.Any<object[]>());
+        _commandLogger.Entries.Should().ContainSingle(e => e.Level == LogLevel.Error && e.Exception != null);
+        _commandLogger.Entries.Should().NotContain(e => e.Level == LogLevel.Information);
     }
 
     [Fact]

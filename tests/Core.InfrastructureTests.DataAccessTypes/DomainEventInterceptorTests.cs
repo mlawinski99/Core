@@ -49,9 +49,9 @@ public class DomainEventInterceptorTests(PostgresFixture postgresFixture)
         services.AddDbContext<TestDbContext>(o => o.UseNpgsql(PostgresFixture.ConnectionString));
         services.AddUnitOfWork<TestDbContext>();
 
-        // outbox first on purpose: domain event handlers must still run before OutboxInterceptor
-        services.AddOutbox<TestDbContext>(configuration);
+        // same order as AddCore: OutboxInterceptor runs last
         services.AddSharedDataAccessTypes();
+        services.AddOutbox<TestDbContext>(configuration);
 
         services.AddSingleton<IDateTimeProvider>(DateTimeProvider);
         services.AddSingleton<IUserProvider>(UserProvider);

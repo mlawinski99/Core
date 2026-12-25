@@ -2,11 +2,10 @@ using Core.IntegrationTests.Shared;
 using Core.IntegrationTests.Shared.Fixtures;
 using Core.IntegrationTests.Shared.Infrastructure;
 using Core.KeycloakSync;
-using Core.Logger;
+using Core.Tests.Shared;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using NSubstitute;
 using Xunit;
 
 namespace Core.InfrastructureTests.KeycloakIntegration;
@@ -31,7 +30,7 @@ public class KeycloakUserSyncJobTests(PostgresFixture postgresFixture, KeycloakF
             Db,
             new TestHttpClientFactory(),
             Options.Create(keycloakFixture.CreateKeycloakConfig()),
-            Substitute.For<IAppLogger<KeycloakEventImporter<TestDbContext>>>(),
+            new TestLogger<KeycloakEventImporter<TestDbContext>>(),
             keycloakService,
             new TestJsonSerializer());
 
@@ -40,7 +39,7 @@ public class KeycloakUserSyncJobTests(PostgresFixture postgresFixture, KeycloakF
             keycloakService,
             Encryptor,
             DateTimeProvider,
-            Substitute.For<IAppLogger<KeycloakEventProcessor<TestDbContext>>>());
+            new TestLogger<KeycloakEventProcessor<TestDbContext>>());
 
         var job = new KeycloakUserSyncJob<TestDbContext>(importer, processor);
 

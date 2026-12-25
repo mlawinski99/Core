@@ -18,9 +18,4 @@
       <ProjectReference Include="..\Core.ResultPattern\Core.ResultPattern.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <InternalsVisibleTo Include="Core.UnitTests.BackgroundJobs" />
-      <InternalsVisibleTo Include="Core.InfrastructureTests.BackgroundJobs" />
-    </ItemGroup>
-
 </Project>

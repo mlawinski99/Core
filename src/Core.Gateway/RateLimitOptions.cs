@@ -1,6 +1,6 @@
 namespace Core.Gateway;
 
-public class RateLimitOptions
+internal class RateLimitOptions
 {
     public const string SectionName = "RateLimit";
 

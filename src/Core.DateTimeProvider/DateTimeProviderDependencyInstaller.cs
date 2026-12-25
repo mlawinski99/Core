@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Core.DateTimeProvider;
 
-public static class DateTimeProviderDependencyInstaller
+internal static class DateTimeProviderDependencyInstaller
 {
     public static IServiceCollection AddDateProvider(this IServiceCollection services)
     {

@@ -3,7 +3,7 @@ using Core.ResultPattern;
 
 namespace Core.CQRS.Decorators;
 
-public sealed class CachingQueryDecorator<TQuery, TResult>(
+internal sealed class CachingQueryDecorator<TQuery, TResult>(
     IRequestHandler<TQuery, TResult> requestHandler,
     ICacheService cacheService)
     : IQueryHandler<TQuery, TResult>

@@ -1,6 +1,6 @@
 namespace Core.Keycloak;
 
-public static class KeycloakEndpoints
+internal static class KeycloakEndpoints
 {
     public const string HttpClientName = "Keycloak";
     public static string TokenEndpoint(string url, string realm) => $"{url}/realms/{realm}/protocol/openid-connect/token";

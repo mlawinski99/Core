@@ -1,6 +1,6 @@
 namespace Core.BackgroundJobs;
 
-public class BackgroundJobsOptions
+internal class BackgroundJobsOptions
 {
     public const string SectionName = "BackgroundJobs";
 

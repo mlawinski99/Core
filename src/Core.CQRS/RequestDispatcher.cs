@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 
 namespace Core.CQRS;
 
-public class RequestDispatcher(IServiceProvider serviceProvider) : IRequestDispatcher
+internal class RequestDispatcher(IServiceProvider serviceProvider) : IRequestDispatcher
 {
     private static readonly ConcurrentDictionary<Type, object> Wrappers = new();
 

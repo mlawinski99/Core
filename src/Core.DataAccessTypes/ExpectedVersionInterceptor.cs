@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Core.DataAccessTypes;
 
-public sealed class ExpectedVersionInterceptor(
+internal sealed class ExpectedVersionInterceptor(
     IExpectedVersionProvider expectedVersionProvider,
     IAppLogger<ExpectedVersionInterceptor> logger) : SaveChangesInterceptor
 {

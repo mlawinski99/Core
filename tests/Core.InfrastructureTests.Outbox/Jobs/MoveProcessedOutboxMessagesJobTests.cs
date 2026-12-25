@@ -1,14 +1,13 @@
 using Core.IntegrationTests.Shared;
 using Core.IntegrationTests.Shared.Fixtures;
 using Core.IntegrationTests.Shared.Infrastructure;
-using Core.Logger;
 using Core.Outbox;
 using Core.Outbox.Entities;
 using Core.Outbox.Jobs;
+using Core.Tests.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using FluentAssertions;
-using NSubstitute;
 using Xunit;
 
 namespace Core.InfrastructureTests.Outbox.Jobs;
@@ -16,8 +15,7 @@ namespace Core.InfrastructureTests.Outbox.Jobs;
 [Collection("Outbox")]
 public class MoveProcessedOutboxMessagesJobTests(PostgresFixture postgresFixture) : IntegrationTestBase(postgresFixture)
 {
-    private readonly IAppLogger<MoveProcessedOutboxMessagesJob<TestDbContext>> _logger =
-        Substitute.For<IAppLogger<MoveProcessedOutboxMessagesJob<TestDbContext>>>();
+    private readonly TestLogger<MoveProcessedOutboxMessagesJob<TestDbContext>> _logger = new();
     private readonly string _testId = Guid.NewGuid().ToString();
     private readonly OutboxOptions _options = new() { MoveAfterDays = 7, MoveBatchSize = 2 };
 

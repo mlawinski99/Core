@@ -1,6 +1,6 @@
 namespace Core.Caching;
 
-public class RedisOptions
+internal class RedisOptions
 {
     public const string SectionName = "Redis";
 

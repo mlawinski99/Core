@@ -20,8 +20,4 @@
         <ProjectReference Include="..\Core.ResultPattern\Core.ResultPattern.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-        <InternalsVisibleTo Include="Core.InfrastructureTests.Storage" />
-    </ItemGroup>
-
 </Project>

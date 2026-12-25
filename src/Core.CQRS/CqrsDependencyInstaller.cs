@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Core.CQRS;
 
-public static class CqrsDependencyInstaller
+internal static class CqrsDependencyInstaller
 {
     public static IServiceCollection AddCqrs(this IServiceCollection services, Assembly assembly)
     {

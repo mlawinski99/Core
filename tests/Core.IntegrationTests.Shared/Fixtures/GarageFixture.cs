@@ -49,7 +49,7 @@ public class GarageFixture : IAsyncLifetime
 
     public async Task DisposeAsync() => await _container.DisposeAsync();
 
-    public S3Options CreateS3Options() => new()
+    internal S3Options CreateS3Options() => new()
     {
         ServiceUrl = $"http://{_container.Hostname}:{_container.GetMappedPublicPort(3900)}",
         Region = "garage",

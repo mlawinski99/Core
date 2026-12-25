@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Core.KeycloakSync;
 
-public class KeycloakEventProcessor<TContext>(
+internal class KeycloakEventProcessor<TContext>(
     TContext db,
     IKeycloakService keycloakService,
     IEncryptor encryptor,

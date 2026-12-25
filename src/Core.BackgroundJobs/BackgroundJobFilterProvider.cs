@@ -7,7 +7,7 @@ using Hangfire.Common;
 namespace Core.BackgroundJobs;
 
 // translates Core attributes into Hangfire filters, so jobs never reference Hangfire
-public class BackgroundJobFilterProvider(int defaultRetryAttempts) : IJobFilterProvider
+internal class BackgroundJobFilterProvider(int defaultRetryAttempts) : IJobFilterProvider
 {
     public IEnumerable<JobFilter> GetFilters(Job job)
     {
