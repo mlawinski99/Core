@@ -3,7 +3,7 @@ using Core.ResultPattern;
 
 namespace Core.CQRS.Decorators;
 
-public sealed class TransactionCommandDecorator<TCommand, TResult>(
+internal sealed class TransactionCommandDecorator<TCommand, TResult>(
     IRequestHandler<TCommand, TResult> requestHandler,
     IUnitOfWork unitOfWork)
     : ICommandHandler<TCommand, TResult>

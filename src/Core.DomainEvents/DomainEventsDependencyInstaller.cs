@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Core.DomainEvents;
 
-public static class DomainEventsDependencyInstaller
+internal static class DomainEventsDependencyInstaller
 {
     public static IServiceCollection AddDomainEvents(this IServiceCollection services, Assembly assembly)
     {

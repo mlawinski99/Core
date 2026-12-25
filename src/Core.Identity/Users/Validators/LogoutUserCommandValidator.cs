@@ -4,7 +4,7 @@ using static Core.Identity.Users.Commands.LogoutUser;
 
 namespace Core.Identity.Users.Validators;
 
-public class LogoutUserCommandValidator : AbstractValidator<LogoutUserCommand>
+internal class LogoutUserCommandValidator : AbstractValidator<LogoutUserCommand>
 {
     public LogoutUserCommandValidator()
     {

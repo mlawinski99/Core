@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Core.CQRS.Decorators;
 
-public class ExceptionHandlingRequestDecorator<TRequest, TResult>(
+internal class ExceptionHandlingRequestDecorator<TRequest, TResult>(
     IRequestHandler<TRequest, TResult> requestHandler,
     IAppLogger<ExceptionHandlingRequestDecorator<TRequest, TResult>> logger)
     : IRequestHandler<TRequest, TResult>
@@ -43,7 +43,7 @@ public class ExceptionHandlingRequestDecorator<TRequest, TResult>(
     }
 }
 
-public sealed class ExceptionHandlingCommandDecorator<TCommand, TResult>(
+internal sealed class ExceptionHandlingCommandDecorator<TCommand, TResult>(
     IRequestHandler<TCommand, TResult> requestHandler,
     IAppLogger<ExceptionHandlingRequestDecorator<TCommand, TResult>> logger)
     : ExceptionHandlingRequestDecorator<TCommand, TResult>(requestHandler, logger),
@@ -51,7 +51,7 @@ public sealed class ExceptionHandlingCommandDecorator<TCommand, TResult>(
     where TCommand : ICommand<TResult>
     where TResult : IResult<TResult>;
 
-public sealed class ExceptionHandlingQueryDecorator<TQuery, TResult>(
+internal sealed class ExceptionHandlingQueryDecorator<TQuery, TResult>(
     IRequestHandler<TQuery, TResult> requestHandler,
     IAppLogger<ExceptionHandlingRequestDecorator<TQuery, TResult>> logger)
     : ExceptionHandlingRequestDecorator<TQuery, TResult>(requestHandler, logger),

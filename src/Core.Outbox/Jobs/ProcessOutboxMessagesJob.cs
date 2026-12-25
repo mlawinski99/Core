@@ -12,7 +12,7 @@ namespace Core.Outbox.Jobs;
 [DisallowConcurrentExecution]
 // no retries, the next scheduled run picks up whatever failed
 [Retry(0)]
-public class ProcessOutboxMessagesJob<TContext>(
+internal class ProcessOutboxMessagesJob<TContext>(
     TContext db,
     IAppLogger<ProcessOutboxMessagesJob<TContext>> logger,
     IProducer<OutboxMessage> producer,

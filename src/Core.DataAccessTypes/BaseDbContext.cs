@@ -18,13 +18,7 @@ public abstract class BaseDbContext(
     {
         if (interceptors.Any())
         {
-            // check the client's version before handlers add their changes, stamp and stage after them
-            optionsBuilder.AddInterceptors(interceptors.OrderBy(i => i switch
-            {
-                ExpectedVersionInterceptor => 0,
-                DomainEventInterceptor => 1,
-                _ => 2
-            }));
+            optionsBuilder.AddInterceptors(interceptors);
             optionsBuilder.EnableServiceProviderCaching(false);
         }
 

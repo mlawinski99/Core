@@ -1,11 +1,10 @@
-using Core.DomainTypes;
 using Core.Encryption;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Core.DataAccessTypes;
 
-public class EncryptableInterceptor : SaveChangesInterceptor, IMaterializationInterceptor
+internal class EncryptableInterceptor : SaveChangesInterceptor, IMaterializationInterceptor
 {
     private readonly IEncryptor _encryptor;
 

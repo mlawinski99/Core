@@ -4,8 +4,8 @@ using Core.IntegrationTests.Shared.Settings;
 using Core.KafkaConsumer;
 using Core.KafkaProducer;
 using Core.Logger;
+using Core.Tests.Shared;
 using Microsoft.Extensions.Options;
-using NSubstitute;
 using Testcontainers.Kafka;
 using Xunit;
 
@@ -23,7 +23,7 @@ public class KafkaFixture : IAsyncLifetime
 
     public async Task DisposeAsync() => await _container.DisposeAsync();
 
-    public KafkaProducer<T> CreateProducer<T>(KafkaProducerConfiguration? config = null)
+    internal KafkaProducer<T> CreateProducer<T>(KafkaProducerConfiguration? config = null)
     {
         var configuration = config ?? new KafkaProducerConfiguration
         {
@@ -33,11 +33,11 @@ public class KafkaFixture : IAsyncLifetime
 
         return new KafkaProducer<T>(
             Options.Create(configuration),
-            Substitute.For<IAppLogger<KafkaProducer<T>>>(),
+            new TestLogger<KafkaProducer<T>>(),
             new TestJsonSerializer());
     }
 
-    public KafkaConsumer.KafkaConsumer CreateConsumer(KafkaConsumerConfiguration? config = null, List<string>? topics = null)
+    internal KafkaConsumer.KafkaConsumer CreateConsumer(KafkaConsumerConfiguration? config = null, List<string>? topics = null)
     {
         var configuration = config ?? new KafkaConsumerConfiguration
         {
@@ -50,7 +50,7 @@ public class KafkaFixture : IAsyncLifetime
 
         return new KafkaConsumer.KafkaConsumer(
             Options.Create(configuration),
-            Substitute.For<IAppLogger<KafkaConsumer.KafkaConsumer>>());
+            new TestLogger<KafkaConsumer.KafkaConsumer>());
     }
 
     public IJsonSerializer CreateJsonSerializer() => new TestJsonSerializer();

@@ -1,7 +1,7 @@
 namespace Core.KafkaConsumer;
 
 // @TODO analyze settings and set it up correctly
-public class KafkaConsumerConfiguration
+internal class KafkaConsumerConfiguration
 {
     public const string SectionName = "Kafka:Consumer";
 

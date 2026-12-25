@@ -2,7 +2,7 @@ using FluentValidation;
 
 namespace Core.Validation;
 
-public class FluentValidationAdapter<T>(
+internal class FluentValidationAdapter<T>(
     IEnumerable<FluentValidation.IValidator<T>> validators) : IValidator<T>
 {
     public async Task<ValidationResult> ValidateAsync(T instance, CancellationToken cancellationToken = default)

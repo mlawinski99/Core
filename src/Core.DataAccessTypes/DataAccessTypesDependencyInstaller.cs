@@ -6,12 +6,13 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Core.DataAccessTypes;
 
-public static class DataAccessTypesDependencyInstaller
+internal static class DataAccessTypesDependencyInstaller
 {
     public static IServiceCollection AddSharedDataAccessTypes(this IServiceCollection services)
     {
         services.AddDateProvider();
         services.TryAddScoped<DomainEventDispatcher>();
+
         services.AddScoped<IInterceptor, ExpectedVersionInterceptor>();
         services.AddScoped<IInterceptor, DomainEventInterceptor>();
         services.AddScoped<IInterceptor, EncryptableInterceptor>();

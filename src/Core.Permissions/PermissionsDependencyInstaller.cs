@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Core.Permissions;
 
-public static class PermissionsDependencyInstaller
+internal static class PermissionsDependencyInstaller
 {
     public static IServiceCollection AddPermissions<TContext>(this IServiceCollection services)
         where TContext : BaseDbContext, IPermissionContext

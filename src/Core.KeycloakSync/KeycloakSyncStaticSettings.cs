@@ -1,6 +1,6 @@
 namespace Core.KeycloakSync;
 
-public static class KeycloakSyncStaticSettings
+internal static class KeycloakSyncStaticSettings
 {
     public static string SyncJobKeyValue = "KeycloakSyncEventsJob";
 }

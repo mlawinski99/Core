@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Core.DataAccessTypes;
 
-public class SoftDeletableInterceptor : SaveChangesInterceptor
+internal class SoftDeletableInterceptor : SaveChangesInterceptor
 {
     private readonly IDateTimeProvider _dateTimeProvider;
 

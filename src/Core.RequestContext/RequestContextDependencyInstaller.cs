@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Core.RequestContext;
 
-public static class RequestContextDependencyInstaller
+internal static class RequestContextDependencyInstaller
 {
     public static IServiceCollection AddRequestContext(this IServiceCollection services)
     {

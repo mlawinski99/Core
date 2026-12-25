@@ -4,4 +4,8 @@
       <PackageReference Include="Scrutor" />
     </ItemGroup>
 
+    <ItemGroup>
+      <InternalsVisibleTo Include="Core.Outbox" />
+    </ItemGroup>
+
 </Project>

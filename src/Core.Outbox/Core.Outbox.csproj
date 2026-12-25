@@ -22,8 +22,4 @@
       <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     </ItemGroup>
 
-    <ItemGroup>
-      <InternalsVisibleTo Include="Core.InfrastructureTests.Outbox" />
-    </ItemGroup>
-
 </Project>

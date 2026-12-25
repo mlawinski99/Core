@@ -4,7 +4,7 @@ using static Core.Identity.Users.Commands.RegisterUser;
 
 namespace Core.Identity.Users.Validators;
 
-public class RegisterUserCommandValidator : AbstractValidator<RegisterUserCommand>
+internal class RegisterUserCommandValidator : AbstractValidator<RegisterUserCommand>
 {
     public RegisterUserCommandValidator()
     {

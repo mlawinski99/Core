@@ -1,0 +1,31 @@
+<Project>
+
+    <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Core.Tests.Shared" />
+        <InternalsVisibleTo Include="Core.IntegrationTests.Shared" />
+        <InternalsVisibleTo Include="Core.InfrastructureTests.BackgroundJobs" />
+        <InternalsVisibleTo Include="Core.InfrastructureTests.Bootstrap" />
+        <InternalsVisibleTo Include="Core.InfrastructureTests.Caching" />
+        <InternalsVisibleTo Include="Core.InfrastructureTests.DataAccessTypes" />
+        <InternalsVisibleTo Include="Core.InfrastructureTests.Kafka" />
+        <InternalsVisibleTo Include="Core.InfrastructureTests.KeycloakIntegration" />
+        <InternalsVisibleTo Include="Core.InfrastructureTests.Migrator" />
+        <InternalsVisibleTo Include="Core.InfrastructureTests.Outbox" />
+        <InternalsVisibleTo Include="Core.InfrastructureTests.Storage" />
+        <InternalsVisibleTo Include="Core.IntegrationTests.Identity" />
+        <InternalsVisibleTo Include="Core.IntegrationTests.Permissions" />
+        <InternalsVisibleTo Include="Core.UnitTests.BackgroundJobs" />
+        <InternalsVisibleTo Include="Core.UnitTests.Bootstrap" />
+        <InternalsVisibleTo Include="Core.UnitTests.CQRS.Decorators" />
+        <InternalsVisibleTo Include="Core.UnitTests.CQRS" />
+        <InternalsVisibleTo Include="Core.UnitTests.DomainEvents" />
+        <InternalsVisibleTo Include="Core.UnitTests.DomainTypes" />
+        <InternalsVisibleTo Include="Core.UnitTests.Encryption" />
+        <InternalsVisibleTo Include="Core.UnitTests.Gateway" />
+        <InternalsVisibleTo Include="Core.UnitTests.Json" />
+        <InternalsVisibleTo Include="Core.UnitTests.StartupValidation" />
+    </ItemGroup>
+
+</Project>

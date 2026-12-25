@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 
 namespace Core.KeycloakSync;
 
-public class KeycloakEventImporter<TContext> where TContext : DbContext, IKeycloakEventsContext, IConfigurationContext
+internal class KeycloakEventImporter<TContext> where TContext : DbContext, IKeycloakEventsContext, IConfigurationContext
 {
     private readonly TContext _db;
     private readonly IAppLogger<KeycloakEventImporter<TContext>> _logger;

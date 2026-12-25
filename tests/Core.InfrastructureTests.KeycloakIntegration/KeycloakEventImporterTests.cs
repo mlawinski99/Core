@@ -4,10 +4,10 @@ using Core.IntegrationTests.Shared.Infrastructure;
 using Core.Keycloak;
 using Core.KeycloakSync;
 using Core.Logger;
+using Core.Tests.Shared;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using NSubstitute;
 using Xunit;
 
 namespace Core.InfrastructureTests.KeycloakIntegration;
@@ -18,7 +18,7 @@ public class KeycloakEventImporterTests(PostgresFixture postgresFixture, Keycloa
 {
     private KeycloakEventImporter<TestDbContext> CreateImporter(IKeycloakService keycloakService)
     {
-        var logger = Substitute.For<IAppLogger<KeycloakEventImporter<TestDbContext>>>();
+        var logger = new TestLogger<KeycloakEventImporter<TestDbContext>>();
         return new KeycloakEventImporter<TestDbContext>(
             Db,
             new TestHttpClientFactory(),

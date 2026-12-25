@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 
 namespace Core.KeycloakSync;
 
-public static class KeycloakSyncDependencyInstaller
+internal static class KeycloakSyncDependencyInstaller
 {
     public static IServiceCollection AddKeycloakUserSync<TContext>(
         this IServiceCollection services, IConfiguration configuration)

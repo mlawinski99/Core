@@ -4,7 +4,7 @@ using StackExchange.Redis;
 
 namespace Core.Caching;
 
-public class RedisCacheService(
+internal class RedisCacheService(
     IConnectionMultiplexer connectionMultiplexer,
     IJsonSerializer jsonSerializer,
     IOptions<RedisOptions> options)

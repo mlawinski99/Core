@@ -19,7 +19,7 @@ public interface IKeycloakService
     Task LogoutUser(string refreshToken);
 }
 
-public class KeycloakService : IKeycloakService
+internal class KeycloakService : IKeycloakService
 {
     private readonly IJsonSerializer _jsonSerializer;
     private readonly System.Net.Http.HttpClient _httpClient;

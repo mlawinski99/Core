@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Core.KeycloakSync;
 
-public class KeycloakAdminEventDto
+internal class KeycloakAdminEventDto
 {
     [JsonPropertyName("operationType")]
     public string OperationType { get; set; }

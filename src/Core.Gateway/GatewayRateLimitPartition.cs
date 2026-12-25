@@ -1,3 +1,3 @@
 namespace Core.Gateway;
 
-public record GatewayRateLimitPartition(string Key, RateLimitWindowOptions Window);
+internal record GatewayRateLimitPartition(string Key, RateLimitWindowOptions Window);

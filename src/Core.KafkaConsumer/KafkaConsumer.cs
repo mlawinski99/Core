@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 
 namespace Core.KafkaConsumer;
 
-public class KafkaConsumer : IConsumer, IDisposable
+internal class KafkaConsumer : IConsumer, IDisposable
 {
     private readonly IAppLogger<KafkaConsumer> _logger;
     private readonly IConsumer<string, string> _consumer;

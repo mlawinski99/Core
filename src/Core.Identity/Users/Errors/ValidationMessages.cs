@@ -1,6 +1,6 @@
 namespace Core.Identity.Users.Errors;
 
-public static class ValidationMessages
+internal static class ValidationMessages
 {
     public const string UsernameRequired = "Username is required";
     public const string EmailRequired = "Email is required";

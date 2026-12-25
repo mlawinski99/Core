@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 
 namespace Core.Outbox;
 
-public static class OutboxDependencyInstaller
+internal static class OutboxDependencyInstaller
 {
     public static IServiceCollection AddOutbox<TContext>(
         this IServiceCollection services, IConfiguration configuration) where TContext : DbContext, IOutbox
@@ -25,10 +25,10 @@ public static class OutboxDependencyInstaller
             .Validate(o => CronValidator.IsValid(o.MoveProcessedCron), "Outbox:MoveProcessedCron must be a valid cron expression")
             .ValidateOnStart();
 
+        // must be registered after the data access interceptors, to stage what domain event handlers raise
         services.AddScoped<IInterceptor, OutboxInterceptor>();
         services.AddScoped<IOutbox>(sp => sp.GetRequiredService<TContext>());
 
-        // call AddOutbox before AddCqrsDecorators so the outbox handlers get decorated
         services.AddCqrs(typeof(OutboxDependencyInstaller).Assembly);
 
         services.AddRecurringJob<ProcessOutboxMessagesJob<TContext>>(

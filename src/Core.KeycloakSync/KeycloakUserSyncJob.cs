@@ -8,7 +8,7 @@ namespace Core.KeycloakSync;
 [DisallowConcurrentExecution]
 // no retries, the next scheduled run picks up whatever failed
 [Retry(0)]
-public class KeycloakUserSyncJob<TContext>(
+internal class KeycloakUserSyncJob<TContext>(
     KeycloakEventImporter<TContext> importer,
     KeycloakEventProcessor<TContext> processor)
     : IBackgroundJob

@@ -1,6 +1,6 @@
 namespace Core.Encryption;
 
-public class AesEncryptorOptions
+internal class AesEncryptorOptions
 {
     public const string SectionName = "Encryption";
 

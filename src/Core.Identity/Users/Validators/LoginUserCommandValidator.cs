@@ -4,7 +4,7 @@ using static Core.Identity.Users.Commands.LoginUser;
 
 namespace Core.Identity.Users.Validators;
 
-public class LoginUserCommandValidator : AbstractValidator<LoginUserCommand>
+internal class LoginUserCommandValidator : AbstractValidator<LoginUserCommand>
 {
     public LoginUserCommandValidator()
     {

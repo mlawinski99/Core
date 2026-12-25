@@ -1,6 +1,6 @@
 namespace Core.KeycloakSync;
 
-public class KeycloakSyncOptions
+internal class KeycloakSyncOptions
 {
     public const string SectionName = "KeycloakSync";
 

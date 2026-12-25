@@ -4,14 +4,9 @@ using Microsoft.Extensions.Options;
 
 namespace Core.Encryption;
 
-public class AesEncryptor : IEncryptor
+internal class AesEncryptor(IOptions<AesEncryptorOptions> options) : IEncryptor
 {
-    private readonly byte[] _key;
-
-    public AesEncryptor(IOptions<AesEncryptorOptions> options)
-    {
-        _key = Convert.FromBase64String(options.Value.Key);
-    }
+    private readonly byte[] _key = Convert.FromBase64String(options.Value.Key);
 
     public string Encrypt(string plainText)
     {

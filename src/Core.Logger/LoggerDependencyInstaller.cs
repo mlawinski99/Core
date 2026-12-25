@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Core.Logger;
 
-public static class LoggerDependencyInstaller
+internal static class LoggerDependencyInstaller
 {
     public static IServiceCollection AddAppLogger(
         this IServiceCollection services)

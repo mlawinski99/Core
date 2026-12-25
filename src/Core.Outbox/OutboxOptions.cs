@@ -1,6 +1,6 @@
 namespace Core.Outbox;
 
-public class OutboxOptions
+internal class OutboxOptions
 {
     public const string SectionName = "Outbox";
 

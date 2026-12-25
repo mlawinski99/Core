@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace Core.RequestContext;
 
-public class UserProvider(IHttpContextAccessor httpContextAccessor) : IUserProvider
+internal class UserProvider(IHttpContextAccessor httpContextAccessor) : IUserProvider
 {
     public Guid? UserId
     {

@@ -1,6 +1,6 @@
 namespace Core.KafkaProducer;
 
-public class KafkaProducerConfiguration
+internal class KafkaProducerConfiguration
 {
     public const string SectionName = "Kafka:Producer";
 

@@ -5,7 +5,7 @@ using StackExchange.Redis;
 
 namespace Core.Caching;
 
-public static class CachingDependencyInstaller
+internal static class CachingDependencyInstaller
 {
     public static IServiceCollection AddCaching(this IServiceCollection services, IConfiguration configuration)
     {

@@ -1,8 +1,9 @@
 using System.Diagnostics;
 using Core.CQRS;
 using Core.CQRS.Decorators;
-using Core.Logger;
 using Core.ResultPattern;
+using Core.Tests.Shared;
+using Microsoft.Extensions.Logging;
 using FluentAssertions;
 using NSubstitute;
 using Xunit;
@@ -11,11 +12,9 @@ namespace Core.UnitTests.CQRS.Decorators;
 
 public class LoggingRequestDecoratorTests
 {
-    private readonly IAppLogger<LoggingRequestDecorator<TestCommand, Result>> _commandLogger =
-        Substitute.For<IAppLogger<LoggingRequestDecorator<TestCommand, Result>>>();
+    private readonly TestLogger<LoggingRequestDecorator<TestCommand, Result>> _commandLogger = new();
 
-    private readonly IAppLogger<LoggingRequestDecorator<TestQuery, Result<int>>> _queryLogger =
-        Substitute.For<IAppLogger<LoggingRequestDecorator<TestQuery, Result<int>>>>();
+    private readonly TestLogger<LoggingRequestDecorator<TestQuery, Result<int>>> _queryLogger = new();
 
     [Fact]
     public async Task Handle_ShouldLogBeforeAndAfterExecution()
@@ -26,7 +25,7 @@ public class LoggingRequestDecoratorTests
 
         await decorator.Handle(new TestCommand("test"), CancellationToken.None);
 
-        _commandLogger.Received(2).LogInformation(Arg.Any<string>(), Arg.Any<object[]>());
+        _commandLogger.Entries.Count(e => e.Level == LogLevel.Information).Should().Be(2);
     }
 
     [Fact]
@@ -38,7 +37,22 @@ public class LoggingRequestDecoratorTests
 
         await decorator.Handle(new TestQuery(5), CancellationToken.None);
 
-        _queryLogger.Received(2).LogInformation(Arg.Any<string>(), Arg.Any<object[]>());
+        _queryLogger.Entries.Count(e => e.Level == LogLevel.Information).Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Handle_WhenResultIsFailure_ShouldLogError()
+    {
+        // Arrange
+        var handler = Substitute.For<IRequestHandler<TestCommand, Result>>();
+        handler.Handle(Arg.Any<TestCommand>(), Arg.Any<CancellationToken>()).Returns(Result.NotFound("not found"));
+        var decorator = new LoggingRequestDecorator<TestCommand, Result>(handler, _commandLogger);
+
+        // Act
+        await decorator.Handle(new TestCommand("test"), CancellationToken.None);
+
+        // Assert
+        _commandLogger.Entries.Should().ContainSingle(e => e.Level == LogLevel.Warning && e.Args.Contains("not found"));
     }
 
     [Fact]

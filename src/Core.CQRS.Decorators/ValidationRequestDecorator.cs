@@ -3,7 +3,7 @@ using Core.Validation;
 
 namespace Core.CQRS.Decorators;
 
-public class ValidationRequestDecorator<TRequest, TResult>(
+internal class ValidationRequestDecorator<TRequest, TResult>(
     IRequestHandler<TRequest, TResult> requestHandler,
     IEnumerable<IValidator<TRequest>> validators)
     : IRequestHandler<TRequest, TResult>
@@ -27,7 +27,7 @@ public class ValidationRequestDecorator<TRequest, TResult>(
     }
 }
 
-public sealed class ValidationCommandDecorator<TCommand, TResult>(
+internal sealed class ValidationCommandDecorator<TCommand, TResult>(
     IRequestHandler<TCommand, TResult> requestHandler,
     IEnumerable<IValidator<TCommand>> validators)
     : ValidationRequestDecorator<TCommand, TResult>(requestHandler, validators),
@@ -35,7 +35,7 @@ public sealed class ValidationCommandDecorator<TCommand, TResult>(
     where TCommand : ICommand<TResult>
     where TResult : IResult<TResult>;
 
-public sealed class ValidationQueryDecorator<TQuery, TResult>(
+internal sealed class ValidationQueryDecorator<TQuery, TResult>(
     IRequestHandler<TQuery, TResult> requestHandler,
     IEnumerable<IValidator<TQuery>> validators)
     : ValidationRequestDecorator<TQuery, TResult>(requestHandler, validators),

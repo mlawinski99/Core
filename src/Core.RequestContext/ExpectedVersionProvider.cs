@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace Core.RequestContext;
 
-public class ExpectedVersionProvider(IHttpContextAccessor httpContextAccessor) : IExpectedVersionProvider
+internal class ExpectedVersionProvider(IHttpContextAccessor httpContextAccessor) : IExpectedVersionProvider
 {
     private const string VersionHeader = "X-Version";
 

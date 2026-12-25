@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 
 namespace Core.Storage;
 
-public static class StorageDependencyInstaller
+internal static class StorageDependencyInstaller
 {
     private static readonly string[] DefaultAllowedContentTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
     private static readonly TimeSpan MaxUrlExpiration = TimeSpan.FromDays(7);

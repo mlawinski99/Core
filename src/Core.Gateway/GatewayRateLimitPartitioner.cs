@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace Core.Gateway;
 
-public static class GatewayRateLimitPartitioner
+internal static class GatewayRateLimitPartitioner
 {
     public static GatewayRateLimitPartition Resolve(HttpContext httpContext, RateLimitOptions options)
     {

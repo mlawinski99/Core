@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Core.Outbox;
 
-public class OutboxInterceptor(IJsonSerializer jsonSerializer) : SaveChangesInterceptor
+internal class OutboxInterceptor(IJsonSerializer jsonSerializer) : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(
         DbContextEventData eventData,

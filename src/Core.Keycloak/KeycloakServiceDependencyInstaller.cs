@@ -5,7 +5,7 @@ using Polly.Extensions.Http;
 
 namespace Core.Keycloak;
 
-public static class KeycloakServiceDependencyInstaller
+internal static class KeycloakServiceDependencyInstaller
 {
     public static IServiceCollection AddKeycloakService(
         this IServiceCollection services, IConfiguration configuration)
