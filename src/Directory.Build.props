@@ -3,6 +3,7 @@
     <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
     <ItemGroup>
+        <InternalsVisibleTo Include="Core.Bootstrap" />
         <InternalsVisibleTo Include="Core.Tests.Shared" />
         <InternalsVisibleTo Include="Core.IntegrationTests.Shared" />
         <InternalsVisibleTo Include="Core.InfrastructureTests.BackgroundJobs" />

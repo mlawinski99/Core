@@ -41,7 +41,7 @@ public class LoggingRequestDecoratorTests
     }
 
     [Fact]
-    public async Task Handle_WhenResultIsFailure_ShouldLogError()
+    public async Task Handle_WhenResultIsFailure_ShouldLogWarningWithError()
     {
         // Arrange
         var handler = Substitute.For<IRequestHandler<TestCommand, Result>>();
@@ -60,7 +60,7 @@ public class LoggingRequestDecoratorTests
     {
         Activity? stoppedActivity = null;
         using var listener = new ActivityListener();
-        listener.ShouldListenTo = source => source.Name == "Core.CQRS";
+        listener.ShouldListenTo = source => source.Name == CqrsActivitySource.Name;
         listener.Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded;
         listener.ActivityStopped = activity => stoppedActivity = activity;
         ActivitySource.AddActivityListener(listener);
@@ -80,7 +80,7 @@ public class LoggingRequestDecoratorTests
     {
         Activity? stoppedActivity = null;
         using var listener = new ActivityListener();
-        listener.ShouldListenTo = source => source.Name == "Core.CQRS";
+        listener.ShouldListenTo = source => source.Name == CqrsActivitySource.Name;
         listener.Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded;
         listener.ActivityStopped = activity => stoppedActivity = activity;
         ActivitySource.AddActivityListener(listener);

@@ -14,7 +14,6 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Core.CQRS\Core.CQRS.csproj" />
-      <ProjectReference Include="..\Core.Extensions\Core.Extensions.csproj" />
       <ProjectReference Include="..\Core.ResultPattern\Core.ResultPattern.csproj" />
     </ItemGroup>
 

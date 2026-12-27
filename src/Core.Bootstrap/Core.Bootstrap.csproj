@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Core.BackgroundJobs\Core.BackgroundJobs.csproj" />
+        <ProjectReference Include="..\Core.Caching\Core.Caching.csproj" />
+        <ProjectReference Include="..\Core.CQRS.Decorators\Core.CQRS.Decorators.csproj" />
+        <ProjectReference Include="..\Core.CQRS\Core.CQRS.csproj" />
+        <ProjectReference Include="..\Core.DataAccessTypes\Core.DataAccessTypes.csproj" />
+        <ProjectReference Include="..\Core.DateTimeProvider\Core.DateTimeProvider.csproj" />
+        <ProjectReference Include="..\Core.DomainEvents\Core.DomainEvents.csproj" />
+        <ProjectReference Include="..\Core.Encryption\Core.Encryption.csproj" />
+        <ProjectReference Include="..\Core.Identity\Core.Identity.csproj" />
+        <ProjectReference Include="..\Core.Json\Core.Json.csproj" />
+        <ProjectReference Include="..\Core.KafkaConsumer\Core.KafkaConsumer.csproj" />
+        <ProjectReference Include="..\Core.KafkaProducer\Core.KafkaProducer.csproj" />
+        <ProjectReference Include="..\Core.Keycloak\Core.Keycloak.csproj" />
+        <ProjectReference Include="..\Core.KeycloakSync\Core.KeycloakSync.csproj" />
+        <ProjectReference Include="..\Core.Logger\Core.Logger.csproj" />
+        <ProjectReference Include="..\Core.Observability\Core.Observability.csproj" />
+        <ProjectReference Include="..\Core.Outbox\Core.Outbox.csproj" />
+        <ProjectReference Include="..\Core.Permissions\Core.Permissions.csproj" />
+        <ProjectReference Include="..\Core.RequestContext\Core.RequestContext.csproj" />
+        <ProjectReference Include="..\Core.Storage\Core.Storage.csproj" />
+        <ProjectReference Include="..\Core.Validation\Core.Validation.csproj" />
+    </ItemGroup>
+
+</Project>

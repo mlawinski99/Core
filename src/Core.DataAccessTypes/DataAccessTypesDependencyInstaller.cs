@@ -15,8 +15,9 @@ internal static class DataAccessTypesDependencyInstaller
 
         services.AddScoped<IInterceptor, ExpectedVersionInterceptor>();
         services.AddScoped<IInterceptor, DomainEventInterceptor>();
-        services.AddScoped<IInterceptor, EncryptableInterceptor>();
+        // adds history rows, so it must run before encryption
         services.AddScoped<IInterceptor, VersionableInterceptor>();
+        services.AddScoped<IInterceptor, EncryptableInterceptor>();
         services.AddScoped<IInterceptor, AuditableInterceptor>();
         services.AddScoped<IInterceptor, SoftDeletableInterceptor>();
 

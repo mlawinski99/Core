@@ -13,7 +13,8 @@ internal static class ObservabilityDependencyInstaller
 {
     public static IHostApplicationBuilder AddObservability(
         this IHostApplicationBuilder builder,
-        string serviceName)
+        string serviceName,
+        params string[] activitySources)
     {
         var resourceBuilder = ResourceBuilder.CreateDefault().AddService(serviceName);
 
@@ -21,13 +22,6 @@ internal static class ObservabilityDependencyInstaller
         // OTEL_EXPORTER_OTLP_ENDPOINT - not local env
         var otlpEndpoint = builder.Configuration["CORE_OTLP_ENDPOINT"]
                         ?? builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"];
-
-        var otlpProtocol = builder.Configuration["CORE_OTLP_PROTOCOL"]
-                        ?? builder.Configuration["OTEL_EXPORTER_OTLP_PROTOCOL"];
-
-        var protocol = otlpProtocol == "http/protobuf"
-            ? OtlpExportProtocol.HttpProtobuf
-            : OtlpExportProtocol.Grpc;
 
         void ConfigureLogs(OtlpExporterOptions o) => Configure(o, "logs");
         void ConfigureTraces(OtlpExporterOptions o) => Configure(o, "traces");
@@ -37,7 +31,7 @@ internal static class ObservabilityDependencyInstaller
         {
             if (otlpEndpoint is null) return;
             o.Endpoint = new Uri($"{otlpEndpoint.TrimEnd('/')}/v1/{signal}");
-            o.Protocol = protocol;
+            o.Protocol = OtlpExportProtocol.HttpProtobuf;
         }
 
         builder.Logging.AddOpenTelemetry(options =>
@@ -51,7 +45,7 @@ internal static class ObservabilityDependencyInstaller
         builder.Services.AddOpenTelemetry()
             .WithTracing(tracing => tracing
                 .SetResourceBuilder(resourceBuilder)
-                .AddSource("Core.CQRS")
+                .AddSource(activitySources)
                 .AddAspNetCoreInstrumentation()
                 .AddHttpClientInstrumentation()
                 .AddOtlpExporter(ConfigureTraces))
