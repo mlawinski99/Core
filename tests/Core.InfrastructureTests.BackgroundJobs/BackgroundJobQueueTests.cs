@@ -69,7 +69,7 @@ public class BackgroundJobQueueTests(PostgresFixture postgresFixture) : Integrat
         builder.Services.AddAppLogger();
         builder.Services.AddScoped(_ => PostgresFixture.CreateDbContext());
         builder.Services.AddUnitOfWork<TestDbContext>();
-        builder.Services.AddBackgroundJobs(builder.Configuration, "Hangfire");
+        builder.Services.AddBackgroundJobs(builder.Configuration);
         builder.Services.AddOpenTelemetry().WithTracing();
         builder.Services.AddCqrs(typeof(BackgroundJobQueueTests).Assembly);
         // scoped, so the decorators wrapping it get the job's scope

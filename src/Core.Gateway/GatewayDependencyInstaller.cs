@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -13,17 +14,23 @@ namespace Core.Gateway;
 
 public static class GatewayDependencyInstaller
 {
-    public static IServiceCollection AddGateway(
-        this IServiceCollection services,
-        IConfiguration configuration)
+    private const string GatewayFileName = "gateway.json";
+    private const string GatewaySectionName = "Gateway";
+
+    public static IHostApplicationBuilder AddGateway(this IHostApplicationBuilder builder)
     {
-        services.AddReverseProxy()
-            .LoadFromConfig(configuration.GetSection("Gateway"));
+        // routes only: an address in this file would override the one from environment variables
+        builder.Configuration.AddJsonFile(GatewayFileName, optional: false, reloadOnChange: true);
 
-        services.AddGatewayAuthentication(configuration);
-        services.AddGatewayRateLimiting(configuration);
+        builder.AddObservability(builder.Environment.ApplicationName);
 
-        return services;
+        builder.Services.AddReverseProxy()
+            .LoadFromConfig(builder.Configuration.GetSection(GatewaySectionName));
+
+        builder.Services.AddGatewayAuthentication(builder.Configuration);
+        builder.Services.AddGatewayRateLimiting(builder.Configuration);
+
+        return builder;
     }
 
     public static WebApplication UseGateway(this WebApplication app)
@@ -41,16 +48,22 @@ public static class GatewayDependencyInstaller
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var keycloakSection = configuration.GetSection("Keycloak");
+        services.AddOptions<GatewayAuthenticationOptions>()
+            .Bind(configuration.GetSection(GatewayAuthenticationOptions.SectionName))
+            .Validate(o => IsHttpUrl(o.Authority), "Keycloak:Authority must be an absolute http or https URL")
+            .Validate(o => !o.RequireHttpsMetadata || !IsHttpUrl(o.Authority) || new Uri(o.Authority).Scheme == Uri.UriSchemeHttps,
+                "Keycloak:Authority must use https unless Keycloak:RequireHttpsMetadata is false")
+            .Validate(o => !string.IsNullOrWhiteSpace(o.Audience), "Keycloak:Audience must not be empty")
+            .ValidateOnStart();
 
-        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(options =>
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+
+        services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<IOptions<GatewayAuthenticationOptions>>((options, authentication) =>
             {
-                options.Authority = keycloakSection["Authority"];
-                options.Audience = keycloakSection["Audience"];
-
-                options.RequireHttpsMetadata = !string.Equals(
-                    keycloakSection["RequireHttpsMetadata"], "false", StringComparison.OrdinalIgnoreCase);
+                options.Authority = authentication.Value.Authority;
+                options.Audience = authentication.Value.Audience;
+                options.RequireHttpsMetadata = authentication.Value.RequireHttpsMetadata;
 
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
@@ -107,6 +120,10 @@ public static class GatewayDependencyInstaller
 
         return services;
     }
+
+    private static bool IsHttpUrl(string? value) =>
+        Uri.TryCreate(value, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
     private static bool IsWrittenAsTimeSpan(IConfiguration rateLimitSection, string partition)
     {

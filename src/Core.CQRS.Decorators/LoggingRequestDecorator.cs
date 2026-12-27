@@ -11,13 +11,11 @@ internal class LoggingRequestDecorator<TRequest, TResult>(
     where TRequest : IRequest<TResult>
     where TResult : IResult<TResult>
 {
-    private static readonly ActivitySource ActivitySource = new("Core.CQRS");
-
     public async Task<TResult> Handle(TRequest request, CancellationToken cancellationToken)
     {
         var handlerName = typeof(TRequest).Name;
 
-        using var activity = ActivitySource.StartActivity(handlerName, ActivityKind.Internal);
+        using var activity = CqrsActivitySource.Instance.StartActivity(handlerName, ActivityKind.Internal);
         activity?.SetTag("cqrs.handler", handlerName);
 
         var sw = Stopwatch.StartNew();

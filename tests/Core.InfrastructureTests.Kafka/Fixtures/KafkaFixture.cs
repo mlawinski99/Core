@@ -3,7 +3,6 @@ using Core.IntegrationTests.Shared.Infrastructure;
 using Core.IntegrationTests.Shared.Settings;
 using Core.KafkaConsumer;
 using Core.KafkaProducer;
-using Core.Logger;
 using Core.Tests.Shared;
 using Microsoft.Extensions.Options;
 using Testcontainers.Kafka;

@@ -1,5 +1,4 @@
 using Core.BackgroundJobs.Jobs;
-using Core.Extensions;
 using Hangfire;
 using Hangfire.Common;
 using Hangfire.PostgreSql;
@@ -13,14 +12,13 @@ namespace Core.BackgroundJobs;
 
 public static class BackgroundJobsDependencyInstaller
 {
-    internal static IServiceCollection AddBackgroundJobs(
-        this IServiceCollection services, IConfiguration configuration, string connectionStringName)
-    {
-        if (connectionStringName.IsNullOrEmpty())
-            throw new ArgumentException($"{nameof(connectionStringName)} can not be null or empty string");
+    private const string ConnectionStringName = "Hangfire";
 
-        var connectionString = configuration.GetConnectionString(connectionStringName)
-            ?? throw new InvalidOperationException($"Connection string '{connectionStringName}' was not found");
+    internal static IServiceCollection AddBackgroundJobs(
+        this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString(ConnectionStringName)
+            ?? throw new InvalidOperationException($"Connection string '{ConnectionStringName}' was not found");
 
         services.AddOptions<BackgroundJobsOptions>()
             .Bind(configuration.GetSection(BackgroundJobsOptions.SectionName))

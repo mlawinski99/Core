@@ -3,7 +3,6 @@ using Core.IntegrationTests.Shared.Fixtures;
 using Core.IntegrationTests.Shared.Infrastructure;
 using Core.Keycloak;
 using Core.KeycloakSync;
-using Core.Logger;
 using Core.Tests.Shared;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;

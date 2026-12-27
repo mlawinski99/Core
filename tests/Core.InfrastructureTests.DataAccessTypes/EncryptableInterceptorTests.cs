@@ -1,10 +1,15 @@
 using Core.DataAccessTypes;
+using Core.Encryption;
 using Core.IntegrationTests.Shared;
 using Core.IntegrationTests.Shared.Fixtures;
 using Core.IntegrationTests.Shared.Infrastructure;
 using Core.IntegrationTests.Shared.Infrastructure.TestEntities;
+using Core.Logger;
+using Core.RequestContext;
+using Core.Tests.Shared;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace Core.InfrastructureTests.DataAccessTypes;
@@ -129,5 +134,38 @@ public class EncryptableInterceptorTests(PostgresFixture postgresFixture) : Inte
             .FirstAsync(e => e.Id == entity.Id);
 
         rawEntity.Secret.Should().Be("");
+    }
+
+    [Fact]
+    public async Task SavingChanges_WithVersionableEntity_ShouldEncryptHistoryRow()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddDbContext<TestDbContext>(o => o.UseNpgsql(PostgresFixture.ConnectionString));
+        services.AddSharedDataAccessTypes();
+        services.AddSingleton<IEncryptor>(Encryptor);
+        services.AddSingleton<IUserProvider>(UserProvider);
+        services.AddSingleton<IExpectedVersionProvider>(ExpectedVersionProvider);
+        services.AddSingleton(typeof(IAppLogger<>), typeof(TestLogger<>));
+        await using var provider = services.BuildServiceProvider();
+        await using var scope = provider.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<TestDbContext>();
+
+        var entity = new VersionableEntity { Name = "Test", Secret = "old" };
+        db.Add(entity);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var loaded = await db.VersionableEntities.SingleAsync(e => e.Id == entity.Id);
+
+        // Act
+        loaded.Secret = "new";
+        await db.SaveChangesAsync();
+
+        // Assert
+        var saved = await _dbWithoutInterceptor.VersionableEntities.SingleAsync(e => e.Id == entity.Id);
+        var history = await _dbWithoutInterceptor.VersionableEntities.SingleAsync(e => e.VersionGroupId == entity.Id && e.Id != entity.Id);
+
+        saved.Secret.Should().Be(Encryptor.Encrypt("new"));
+        history.Secret.Should().Be(Encryptor.Encrypt("old"));
     }
 }
