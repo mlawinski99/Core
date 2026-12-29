@@ -1,6 +1,5 @@
 using Core.DataAccessTypes;
 using Core.DateTimeProvider;
-using Core.Encryption;
 using Core.Identity.Context;
 using Core.Identity.Domain;
 using Core.Keycloak;
@@ -12,13 +11,11 @@ namespace Core.KeycloakSync;
 internal class KeycloakEventProcessor<TContext>(
     TContext db,
     IKeycloakService keycloakService,
-    IEncryptor encryptor,
     IDateTimeProvider dateTimeProvider,
     IAppLogger<KeycloakEventProcessor<TContext>> logger)
     where TContext : BaseDbContext, IUserContext, IKeycloakEventsContext
 {
     private const string AnonymizedValue = "User Deleted";
-    private readonly string _encryptedAnonymizedValue = encryptor.Encrypt(AnonymizedValue);
 
     public async Task Run()
     {
@@ -104,8 +101,8 @@ internal class KeycloakEventProcessor<TContext>(
                 .SetProperty(u => u.IsDeleted, true)
                 .SetProperty(u => u.DateDeletedUtc, dateTimeProvider.UtcNow)
                 .SetProperty(u => u.DateModifiedUtc, dateTimeProvider.UtcNow)
-                .SetProperty(u => u.UserName, _encryptedAnonymizedValue)
-                .SetProperty(u => u.Email, _encryptedAnonymizedValue));
+                .SetProperty(u => u.UserName, AnonymizedValue)
+                .SetProperty(u => u.Email, AnonymizedValue));
     }
 
     private string ExtractUserId(string resourcePath)

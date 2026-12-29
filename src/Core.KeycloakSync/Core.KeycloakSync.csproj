@@ -7,7 +7,6 @@
     <ItemGroup>
       <ProjectReference Include="..\Core.BackgroundJobs\Core.BackgroundJobs.csproj" />
       <ProjectReference Include="..\Core.DataAccessTypes\Core.DataAccessTypes.csproj" />
-      <ProjectReference Include="..\Core.Encryption\Core.Encryption.csproj" />
       <ProjectReference Include="..\Core.Identity\Core.Identity.csproj" />
       <ProjectReference Include="..\Core.Json\Core.Json.csproj" />
       <ProjectReference Include="..\Core.Keycloak\Core.Keycloak.csproj" />

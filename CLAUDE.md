@@ -27,6 +27,7 @@ Older code predates some rules (explicit constructors, public implementations, t
 - One project per concern (`Core.Caching`, `Core.Storage`, …)
 - Apps register Core only through `builder.AddCore(...)` from `Core.Bootstrap`; gateway apps use `AddGateway` / `UseGateway` instead, with routes in the app's `gateway.json` and cluster addresses in `appsettings` / environment variables
 - EF interceptors run in registration order: apps register their own after `AddCore`, so the version check and domain event handlers run first
+- `[Encryptable]` properties are encrypted by an EF value converter: use plain values in entities, queries and `ExecuteUpdate`, never `IEncryptor`; a context that overrides `ConfigureConventions` must call the base method
 - A new lib gets its part in `Core.Bootstrap` (`CorePart` + an extension on `CoreBuilder`); a part adds the parts it needs and is added once. A lib with controllers also goes into `GetUnusedAssemblies`, so they are hidden while its part is off
 - Implementations, provider seams, options, error messages and installers are `internal`. `InternalsVisibleTo` for `Core.Bootstrap` and the test projects is in `src/Directory.Build.props` (add new test projects there); a grant to another lib is in the csproj of the lib that owns the internals
 - Third-party types (AWS, Redis, Kafka) never leak into public APIs; use own translation types

@@ -37,7 +37,6 @@ public class KeycloakUserSyncJobTests(PostgresFixture postgresFixture, KeycloakF
         var processor = new KeycloakEventProcessor<TestDbContext>(
             Db,
             keycloakService,
-            Encryptor,
             DateTimeProvider,
             new TestLogger<KeycloakEventProcessor<TestDbContext>>());
 

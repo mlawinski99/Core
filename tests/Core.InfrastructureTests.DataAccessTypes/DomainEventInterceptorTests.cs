@@ -153,7 +153,7 @@ public class DomainEventInterceptorTests(PostgresFixture postgresFixture)
         await Db.SaveChangesAsync();
 
         // Assert
-        // context without interceptors, so Secret is read as stored
+        // context without encryption, so Secret is read as stored
         await using var db = PostgresFixture.CreateDbContext();
         var savedAuditable = await db.AuditableWithUserEntities.SingleOrDefaultAsync(x => x.Id == auditableId);
         var savedEncryptable = await db.EncryptableEntities.SingleOrDefaultAsync(x => x.Id == encryptableId);

@@ -1,3 +1,4 @@
+using Core.Encryption;
 using System.Net.Http.Headers;
 using Core.IntegrationTests.Shared.Fixtures;
 using Core.IntegrationTests.Shared.Infrastructure;
@@ -29,6 +30,7 @@ public class PermissionsApiFixture : IAsyncLifetime
         builder.WebHost.UseTestServer();
 
         builder.Services.AddDbContext<TestDbContext>(o => o.UseNpgsql(_postgres.ConnectionString));
+        builder.Services.AddSingleton<IEncryptor, PlainTextEncryptor>();
         builder.Services.AddRequestContext();
         builder.Services.AddPermissions<TestDbContext>();
 

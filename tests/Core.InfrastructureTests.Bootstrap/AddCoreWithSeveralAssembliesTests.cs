@@ -1,5 +1,6 @@
 using Core.Bootstrap;
 using Core.CQRS;
+using Core.Encryption;
 using Core.IntegrationTests.Shared.Infrastructure;
 using Core.ResultPattern;
 using FluentAssertions;
@@ -16,6 +17,7 @@ public class AddCoreWithSeveralAssembliesTests
         // Arrange
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = Environments.Production });
         builder.Services.AddDbContext<TestDbContext>(o => o.UseNpgsql("Host=localhost"));
+        builder.Services.AddSingleton<IEncryptor, PlainTextEncryptor>();
         builder.AddCore([typeof(RenameEntityCommand).Assembly, typeof(OtherAssemblyCommand).Assembly]);
         await using var app = builder.Build();
         await using var scope = app.Services.CreateAsyncScope();
