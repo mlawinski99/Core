@@ -40,7 +40,7 @@ public static class BootstrapDependencyInstaller
         builder.Services.AddValidation();
         builder.Services.AddValidatorsFromAssemblies(appAssemblies, includeInternalTypes: true);
 
-        foreach (var appAssembly in appAssemblies)
+        foreach (var appAssembly in appAssemblies.Distinct())
         {
             builder.Services.AddCqrs(appAssembly);
             builder.Services.AddDomainEvents(appAssembly);
