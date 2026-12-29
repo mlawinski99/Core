@@ -14,11 +14,12 @@
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
         <PackageReference Include="FluentAssertions" />
+        <PackageReference Include="NSubstitute" />
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\Core.Bootstrap\Core.Bootstrap.csproj" />
         <ProjectReference Include="..\Core.Tests.Shared\Core.Tests.Shared.csproj" />
     </ItemGroup>
-
+    
 </Project>

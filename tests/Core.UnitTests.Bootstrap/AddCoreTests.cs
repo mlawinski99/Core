@@ -1,11 +1,14 @@
 using Core.Bootstrap;
+using Core.Caching;
 using Core.CQRS;
 using Core.CQRS.Decorators;
+using Core.DomainEvents;
 using Core.Logger;
 using Core.ResultPattern;
 using Core.Tests.Shared;
 using FluentAssertions;
 using Microsoft.AspNetCore.TestHost;
+using NSubstitute;
 using Xunit;
 
 namespace Core.UnitTests.Bootstrap;
@@ -65,6 +68,27 @@ public class AddCoreTests
         // Assert
         result.IsSuccess.Should().BeTrue();
         result.Data.Should().Be(5);
+    }
+
+    [Fact]
+    public async Task AddCore_WithCaching_ShouldReturnCachedQueryResult()
+    {
+        // Arrange
+        var cacheService = Substitute.For<ICacheService>();
+        cacheService.Get<Result<int>>(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(Result<int>.Success(10));
+
+        _builder.AddCore(typeof(AddCoreTests).Assembly, core => core.AddCaching());
+        _builder.Services.AddSingleton(cacheService);
+
+        await using var app = _builder.Build();
+        await using var scope = app.Services.CreateAsyncScope();
+        var dispatcher = scope.ServiceProvider.GetRequiredService<IRequestDispatcher>();
+
+        // Act
+        var result = await dispatcher.Dispatch(new CacheableQuery(5));
+
+        // Assert
+        result.Data.Should().Be(10);
     }
 
     [Fact]
