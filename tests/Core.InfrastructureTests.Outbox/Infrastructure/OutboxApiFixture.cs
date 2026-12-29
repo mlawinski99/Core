@@ -3,6 +3,7 @@ using Core.Caching;
 using Core.CQRS.Decorators;
 using Core.DataAccessTypes;
 using Core.DateTimeProvider;
+using Core.Encryption;
 using Core.IntegrationTests.Shared.Fixtures;
 using Core.IntegrationTests.Shared.Infrastructure;
 using Core.Json;
@@ -44,6 +45,7 @@ public class OutboxApiFixture : IAsyncLifetime
         builder.WebHost.UseTestServer();
 
         builder.Services.AddDbContext<TestDbContext>(o => o.UseNpgsql(_postgres.ConnectionString));
+        builder.Services.AddSingleton<IEncryptor, PlainTextEncryptor>();
         builder.Services.AddSingleton<IJsonSerializer, TestJsonSerializer>();
         // AddOutbox schedules its jobs on start; no Hangfire storage in these tests
         builder.Services.AddSingleton(Substitute.For<IRecurringJobManager>());

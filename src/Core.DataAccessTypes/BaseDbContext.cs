@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Core.DomainTypes;
 using Core.DataAccessTypes.Configuration;
+using Core.Encryption;
 using Core.ResultPattern;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -9,7 +10,8 @@ namespace Core.DataAccessTypes;
 
 public abstract class BaseDbContext(
     DbContextOptions options,
-    IEnumerable<IInterceptor> interceptors)
+    IEnumerable<IInterceptor> interceptors,
+    IEncryptor encryptor)
     : DbContext(options), IUnitOfWork, IConfigurationContext
 {
     public DbSet<ConfigurationData> ConfigurationData { get; set; }
@@ -23,6 +25,13 @@ public abstract class BaseDbContext(
         }
 
         base.OnConfiguring(optionsBuilder);
+    }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        base.ConfigureConventions(configurationBuilder);
+
+        configurationBuilder.Conventions.Add(_ => new EncryptedPropertyConvention(encryptor));
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

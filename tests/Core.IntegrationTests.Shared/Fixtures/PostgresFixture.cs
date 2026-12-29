@@ -1,3 +1,4 @@
+using Core.Encryption;
 using Core.IntegrationTests.Shared.Infrastructure;
 using Core.IntegrationTests.Shared.Settings;
 using Microsoft.EntityFrameworkCore;
@@ -30,7 +31,18 @@ public class PostgresFixture : IAsyncLifetime
             .UseNpgsql(ConnectionString)
             .Options;
 
-        return new TestDbContext(options, interceptors);
+        return new TestDbContext(options, interceptors, new PlainTextEncryptor());
+    }
+
+    public TestDbContext CreateEncryptedDbContext(IEncryptor encryptor)
+    {
+        var options = new DbContextOptionsBuilder<TestDbContext>()
+            .UseNpgsql(ConnectionString)
+            // EF caches the model per context type, together with the encryptor it was built with
+            .EnableServiceProviderCaching(false)
+            .Options;
+
+        return new TestDbContext(options, [], encryptor);
     }
 
     // for migrator tests

@@ -36,7 +36,7 @@ public class KeycloakEventProcessorTests(PostgresFixture postgresFixture, Keyclo
 
         var keycloakService = keycloakFixture.CreateKeycloakService();
         var logger = new TestLogger<KeycloakEventProcessor<TestDbContext>>();
-        var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakService, Encryptor,
+        var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakService,
             DateTimeProvider, logger);
 
         // Act
@@ -81,7 +81,7 @@ public class KeycloakEventProcessorTests(PostgresFixture postgresFixture, Keyclo
 
         var keycloakService = keycloakFixture.CreateKeycloakService();
         var logger = new TestLogger<KeycloakEventProcessor<TestDbContext>>();
-        var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakService, Encryptor,
+        var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakService,
             DateTimeProvider, logger);
 
         // Act
@@ -125,7 +125,8 @@ public class KeycloakEventProcessorTests(PostgresFixture postgresFixture, Keyclo
 
         var keycloakService = keycloakFixture.CreateKeycloakService();
         var logger = new TestLogger<KeycloakEventProcessor<TestDbContext>>();
-        var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakService, Encryptor,
+        await using var encryptedDb = PostgresFixture.CreateEncryptedDbContext(Encryptor);
+        var processor = new KeycloakEventProcessor<TestDbContext>(encryptedDb, keycloakService,
             DateTimeProvider, logger);
 
         // Act
@@ -148,7 +149,7 @@ public class KeycloakEventProcessorTests(PostgresFixture postgresFixture, Keyclo
         deletedUser.UserName.Should().Be(Encryptor.Encrypt(anonymizedValue));
         deletedUser.Email.Should().Be(Encryptor.Encrypt(anonymizedValue));
 
-        var processedEvent = await Db.KeycloakAdminEvents.FirstAsync(e => e.Id == keycloakEvent.Id);
+        var processedEvent = await Db.KeycloakAdminEvents.AsNoTracking().FirstAsync(e => e.Id == keycloakEvent.Id);
         processedEvent.IsProcessed.Should().BeTrue();
     }
 
@@ -181,7 +182,7 @@ public class KeycloakEventProcessorTests(PostgresFixture postgresFixture, Keyclo
 
         var logger = new TestLogger<KeycloakEventProcessor<TestDbContext>>();
         var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakFixture.CreateKeycloakService(),
-            Encryptor, DateTimeProvider, logger);
+            DateTimeProvider, logger);
 
         // Act
         await processor.Run();
@@ -222,7 +223,7 @@ public class KeycloakEventProcessorTests(PostgresFixture postgresFixture, Keyclo
 
         var keycloakService = keycloakFixture.CreateKeycloakService();
         var logger = new TestLogger<KeycloakEventProcessor<TestDbContext>>();
-        var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakService, Encryptor,
+        var processor = new KeycloakEventProcessor<TestDbContext>(Db, keycloakService,
             DateTimeProvider, logger);
 
         // Act

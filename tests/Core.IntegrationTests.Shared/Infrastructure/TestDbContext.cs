@@ -1,4 +1,5 @@
 using Core.DataAccessTypes;
+using Core.Encryption;
 using Core.Identity.Context;
 using Core.Identity.Domain;
 using Core.IntegrationTests.Shared.Infrastructure.TestEntities;
@@ -17,8 +18,9 @@ namespace Core.IntegrationTests.Shared.Infrastructure;
 
 public class TestDbContext(
     DbContextOptions<TestDbContext> options,
-    IEnumerable<IInterceptor> interceptors)
-    : BaseDbContext(options, interceptors), IUserContext, IKeycloakEventsContext, IOutbox, IFileStore, IPermissionContext
+    IEnumerable<IInterceptor> interceptors,
+    IEncryptor encryptor)
+    : BaseDbContext(options, interceptors, encryptor), IUserContext, IKeycloakEventsContext, IOutbox, IFileStore, IPermissionContext
 {
     public DbSet<KeycloakAdminEvent> KeycloakAdminEvents { get; set; }
     public DbSet<User> Users { get; set; }
